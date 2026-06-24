@@ -1,0 +1,6 @@
+{
+  "name": "ほうじ茶",
+  "description": "大学サークル運営情報を一元管理するNotion風のシンプルで洗練されたMVPアプリ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  
+  /* Hojicha High-Density Theme: Deep roasted tea forest green & earthy ochre tones */
+  --color-hojicha-950: #0E2213; /* Very dark tea */
+  --color-hojicha-900: #15321B; /* Deep roasted tea green */
+  --color-hojicha-800: #1D4425;
+  --color-hojicha-700: #265B32;
+  --color-hojicha-600: #327842;
+  --color-hojicha-500: #449E58;
+  --color-hojicha-200: #B7DFBE;
+  --color-hojicha-100: #DBEFE0;
+  --color-hojicha-50: #EEFAF1;
+  --color-hojicha-amber: #A0522D; /* Earthy sienna / Hojicha roasted amber */
+  --color-hojicha-ochre: #8B5A2B; /* Warm clay earth */
+  
+  --shadow-flat-border: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-notion: 0px 1px 2px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #F6F5F2; /* Tighter warm gray/beige backdrop */
+  color: #2F2E2A; /* Rich deep charcoal text */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom crisp scroller */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(18, 50, 27, 0.15);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(18, 50, 27, 0.3);
+}
+
+/* Highlight dense text blocks */
+.dense-kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 4px;
+  border: 1px solid #E5E5E2;
+  border-radius: 3px;
+  background-color: #FAF9F6;
+}
+
