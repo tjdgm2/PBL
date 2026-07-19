@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UserFeedback } from '../types';
+import { UserFeedback } from '../models/circle';
 import { MessageSquare, Heart, Star, Sparkles, AlertCircle, RefreshCw, Send, CheckCircle } from 'lucide-react';
 
 interface FeedbackPanelProps {

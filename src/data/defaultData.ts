@@ -1,4 +1,4 @@
-import { CircleEvent, CircleTask, CircleSettings } from '../types';
+import { CircleEvent, CircleTask, CircleSettings } from '../models/circle';
 
 export const DEFAULT_CIRCLE_SETTINGS: CircleSettings = {
   name: '軽音楽部',
