@@ -56,12 +56,12 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
           className="flex items-center gap-2 text-hojicha-900 text-[11px] bg-white hover:bg-hojicha-50 px-3 py-2 rounded-full font-medium transition-all cursor-pointer"
         >
           <Edit2 className="w-4 h-4" />
-          <span className="hidden sm:inline">基本情報を編集</span>
+          <span className={`${previewMode === 'desktop' ? 'hidden sm:inline' : 'hidden'}`}>基本情報を編集</span>
         </button>
       </nav>
 
       {/* Hero Section */}
-      <div className="bg-hojicha-900 pt-10 pb-0 px-4 md:px-0">
+      <div className={`bg-hojicha-900 pt-10 pb-0 px-4 ${previewMode === 'desktop' ? 'md:px-0' : ''}`}>
         <div className={`mx-auto w-full ${previewMode === 'mobile' ? 'max-w-[390px]' : 'max-w-5xl'} `}>
           <div className="text-xs text-white/50 mb-4 flex flex-wrap items-center gap-1.5">
             <span>サークル一覧</span>
@@ -72,7 +72,7 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
           </div>
           
           <div className={`flex flex-col items-start gap-4 ${previewMode === 'desktop' ? 'md:flex-row md:gap-6' : ''}`}>
-            <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-3xl md:text-4xl shadow-inner shrink-0 select-none">
+            <div className={`w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-3xl shadow-inner shrink-0 select-none ${previewMode === 'desktop' ? 'md:w-20 md:h-20 md:text-4xl' : ''}`}>
               {settings.avatarEmoji || '🎸'}
             </div>
             <div className="flex-1 min-w-0">
@@ -126,12 +126,10 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
       </div>
 
       {/* Main Content Area */}
-<div className={`mx-auto w-full px-4 ${previewMode === 'mobile' ? 'max-w-[390px]' : 'md:px-0 max-w-5xl'} py-8 flex flex-col gap-6 w-full`}> 
+      <div className={`mx-auto w-full px-4 ${previewMode === 'mobile' ? 'max-w-[390px]' : 'md:px-0 max-w-5xl'} py-8 flex flex-col gap-6 w-full ${previewMode === 'desktop' ? 'md:flex-row md:items-start md:gap-8' : ''}`}>
         
         {/* Main Content */}
-        <div className="flex flex-col gap-6">
-          
-          {/* OVERVIEW TAB */}
+        <div className={`flex flex-col gap-6 ${previewMode === 'desktop' ? 'md:flex-1' : ''}`}>
           {activeTab === 'overview' && (
             <>
               {/* Quick KPI stats */}
@@ -159,12 +157,12 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
               </div>
 
               {/* About Us Card */}
-              <div className="bg-white rounded-xl border border-gray-150 p-6 shadow-notion">
-                <h3 className="text-xs font-semibold text-hojicha-900 tracking-wider uppercase mb-4 flex items-center gap-2">
+              <div className="bg-white rounded-xl border border-gray-150 p-4 shadow-notion h-auto">
+                <h3 className="text-xs font-semibold text-hojicha-900 tracking-wider uppercase mb-3 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 bg-hojicha-700 rounded-full"></span>
                   サークルについて
                 </h3>
-                <div className="text-sm text-gray-600 space-y-4 leading-relaxed font-light">
+                <div className="text-sm text-gray-600 space-y-3 leading-relaxed font-light">
                   <p>
                     {settings.university} {settings.name}の紹介ページへようこそ！
                     私たちは、学業やアルバイトと両立しながら、大好きな活動に全力で打ち込めるサークルです。
@@ -181,15 +179,15 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
               </div>
 
               {/* Latest News / Welcome Event */}
-              <div className="bg-white rounded-xl border border-gray-150 p-6 shadow-notion">
-                <h3 className="text-xs font-semibold text-hojicha-900 tracking-wider uppercase mb-4 flex items-center gap-2">
+              <div className="bg-white rounded-xl border border-gray-150 p-4 shadow-notion h-auto">
+                <h3 className="text-xs font-semibold text-hojicha-900 tracking-wider uppercase mb-3 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 bg-hojicha-700 rounded-full"></span>
                   直近の新歓・体験イベント
                 </h3>
                 <div className="space-y-4">
                   {upcomingEvents.length > 0 ? (
                     upcomingEvents.slice(0, 2).map(event => (
-                      <div key={event.id} className="p-4 bg-hojicha-50 rounded-lg border border-hojicha-100/50 flex flex-col gap-4">
+                      <div key={event.id} className="p-3 bg-hojicha-50 rounded-lg border border-hojicha-100/50 flex flex-col gap-4 h-auto">
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <span className="text-[10px] font-semibold bg-hojicha-900 text-white px-2 py-0.5 rounded">
@@ -288,33 +286,41 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
                 <span className="w-1.5 h-1.5 bg-hojicha-700 rounded-full"></span>
                 役員・メンバー紹介
               </h3>
-              <div className={`grid grid-cols-1 gap-4 ${previewMode === 'desktop' ? 'sm:grid-cols-2' : ''}`}>
-                <div className="flex items-center gap-3 p-3 border border-gray-100 rounded-lg">
-                  <div className="w-10 h-10 rounded-full bg-hojicha-900 text-white flex items-center justify-center font-bold text-sm">田</div>
-                  <div>
-                    <div className="text-sm font-semibold text-gray-800">田中 誠</div>
-                    <div className="text-xs text-gray-400">代表・3年生</div>
+              <div className={`grid grid-cols-1 gap-4 auto-rows-fr ${previewMode === 'desktop' ? 'sm:grid-cols-2' : ''}`}>
+                <div className="flex h-full min-h-[136px] md:min-h-0 flex-col justify-between gap-3 rounded-lg border border-gray-100 bg-white p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-hojicha-900 text-white flex items-center justify-center font-bold text-sm">田</div>
+                    <div>
+                      <div className="text-sm font-semibold text-gray-800">田中 誠</div>
+                      <div className="text-xs text-gray-400">代表・3年生</div>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 p-3 border border-gray-100 rounded-lg">
-                  <div className="w-10 h-10 rounded-full bg-hojicha-800 text-white flex items-center justify-center font-bold text-sm">山</div>
-                  <div>
-                    <div className="text-sm font-semibold text-gray-800">山田 花子</div>
-                    <div className="text-xs text-gray-400">副代表・3年生</div>
+                <div className="flex h-full min-h-[136px] md:min-h-0 flex-col justify-between gap-3 rounded-lg border border-gray-100 bg-white p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-hojicha-800 text-white flex items-center justify-center font-bold text-sm">山</div>
+                    <div>
+                      <div className="text-sm font-semibold text-gray-800">山田 花子</div>
+                      <div className="text-xs text-gray-400">副代表・3年生</div>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 p-3 border border-gray-100 rounded-lg">
-                  <div className="w-10 h-10 rounded-full bg-hojicha-700 text-white flex items-center justify-center font-bold text-sm">佐</div>
-                  <div>
-                    <div className="text-sm font-semibold text-gray-800">佐藤 健</div>
-                    <div className="text-xs text-gray-400">会計・2年生</div>
+                <div className="flex h-full min-h-[136px] md:min-h-0 flex-col justify-between gap-3 rounded-lg border border-gray-100 bg-white p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-hojicha-700 text-white flex items-center justify-center font-bold text-sm">佐</div>
+                    <div>
+                      <div className="text-sm font-semibold text-gray-800">佐藤 健</div>
+                      <div className="text-xs text-gray-400">会計・2年生</div>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 p-3 border border-gray-100 rounded-lg">
-                  <div className="w-10 h-10 rounded-full bg-hojicha-600 text-white flex items-center justify-center font-bold text-sm">鈴</div>
-                  <div>
-                    <div className="text-sm font-semibold text-gray-800">鈴木 彩音</div>
-                    <div className="text-xs text-gray-400">広報・2年生</div>
+                <div className="flex h-full min-h-[136px] md:min-h-0 flex-col justify-between gap-3 rounded-lg border border-gray-100 bg-white p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-hojicha-600 text-white flex items-center justify-center font-bold text-sm">鈴</div>
+                    <div>
+                      <div className="text-sm font-semibold text-gray-800">鈴木 彩音</div>
+                      <div className="text-xs text-gray-400">広報・2年生</div>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center justify-center p-3 border border-dashed border-gray-200 rounded-lg bg-gray-50/50 sm:col-span-2">
@@ -345,7 +351,7 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
         </div>
 
         {/* Right 1 Column: Sidebar Info Widget */}
-        <div className="flex flex-col gap-4">
+        <div className={`flex flex-col gap-4 ${previewMode === 'desktop' ? 'md:w-[320px]' : ''}`}>
           
           {/* Action Widget */}
           <div className="bg-white rounded-xl border border-gray-150 p-5 shadow-notion">
