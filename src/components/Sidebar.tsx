@@ -1,6 +1,7 @@
 import React from 'react';
 import { CircleTab } from '../models/circle';
 import { Home, Calendar, CheckSquare, Users, Settings, Eye, X } from 'lucide-react';
+import { useCircleData } from '../context/CircleDataContext';
 
 interface SidebarProps {
   activeTab: CircleTab;
@@ -18,7 +19,25 @@ const navItems: Array<{ key: CircleTab; label: string; icon: React.ComponentType
   { key: 'members', label: '部員一覧', icon: Users },
 ];
 
-export default function Sidebar({ activeTab, onNavigate, onPreview, mobileMenuOpen, onClose }: SidebarProps) {
+export default function Sidebar({ 
+  activeTab, 
+  onNavigate, 
+  onPreview, 
+  mobileMenuOpen, 
+  onClose,
+}: SidebarProps) {
+
+  const { setViewMode } = useCircleData();
+
+  const savedAccount = window.localStorage.getItem('circla_account');
+
+  const account = savedAccount
+    ? JSON.parse(savedAccount)
+    : {
+        name: '田中 誠',
+        role: '代表',
+      };
+  
   return (
     <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#112415] border-r border-[#09150B] text-zinc-100 transition-transform duration-300 md:translate-x-0 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:static md:translate-x-0`}>
       <div className="h-full flex flex-col">
@@ -29,7 +48,7 @@ export default function Sidebar({ activeTab, onNavigate, onPreview, mobileMenuOp
                 <span className="text-[#112415] text-sm font-bold">茶</span>
               </div>
               <div>
-                <div className="text-xs font-bold text-white tracking-wider">ほうじ茶</div>
+                <div className="text-xs font-bold text-white tracking-wider">Circla</div>
                 <div className="text-[9px] text-[#A2C7AA] uppercase tracking-[0.2em]">運営 MVP</div>
               </div>
             </div>
@@ -43,7 +62,7 @@ export default function Sidebar({ activeTab, onNavigate, onPreview, mobileMenuOp
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-3xl bg-hojicha-700 flex items-center justify-center text-xl shadow-inner select-none">茶</div>
               <div className="min-w-0">
-                <p className="text-[11px] font-bold text-white truncate">ほうじ茶</p>
+                <p className="text-[11px] font-bold text-white truncate">Circla</p>
                 <p className="text-[9px] text-[#A2C7AA] truncate">管理画面</p>
               </div>
             </div>
@@ -75,16 +94,24 @@ export default function Sidebar({ activeTab, onNavigate, onPreview, mobileMenuOp
           </button>
         </nav>
 
-        <div className="p-4 border-t border-[#1A3320] bg-[#0F230F]">
-          <div className="text-[9px] text-[#A2C7AA] uppercase tracking-[0.2em] mb-2">管理者</div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-3xl bg-hojicha-900 flex items-center justify-center text-sm font-bold text-white">田</div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-white truncate">田中 誠</p>
-              <p className="text-[9px] text-[#A2C7AA] truncate">代表</p>
-            </div>
-          </div>
+      <button
+        type="button"
+        onClick={ () => setViewMode('account')}
+        className="flex w-full items-center gap-3 rounded-2xl p-3 text-left transition hover:bg-white/10"
+      >
+        <div className="flex h-12,w-12 items-center justify-center rounded-full bg-white/10 text-xl font-bold">
+          {account.name?.charAt(0) || '管'}
         </div>
+        
+        <div>
+          <p className="font-semibold text-white">
+            {account.name}
+          </p>
+          <p className="text-sm text-white/60">
+            {account.role}
+          </p>
+        </div>
+        </button>
       </div>
     </aside>
   );

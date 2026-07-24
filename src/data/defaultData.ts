@@ -7,7 +7,9 @@ export const DEFAULT_CIRCLE_SETTINGS: CircleSettings = {
   memberCount: 42,
   avatarEmoji: '🎸',
   tagline: 'ジャンル不問！音楽を自由に愛するサークルです。週2回の練習 ＆ 年4回のライブ。',
-  foundedYear: 2018
+  foundedYear: 2018,
+
+  isOfficial: true,
 };
 
 export const DEFAULT_EVENTS: CircleEvent[] = [

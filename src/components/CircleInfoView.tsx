@@ -47,7 +47,7 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
         <div className="flex-1 flex justify-center">
           <div className="flex items-center gap-2">
             <div className="w-5 h-5 bg-white/90 rounded-tl-full rounded-br-full rounded-tr-sm rounded-bl-sm rotate-[-15deg]"></div>
-            <span className="text-white font-semibold text-sm tracking-wider">ほうじ茶 Page</span>
+            <span className="text-white font-semibold text-sm tracking-wider">Circla Page</span>
           </div>
         </div>
 
@@ -80,8 +80,14 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
                 {settings.university} • {settings.category}
               </div>
               <h1 className={`text-2xl font-bold text-white mb-2 tracking-tight truncate ${previewMode === 'desktop' ? 'md:text-3xl' : ''}`}>
-                {settings.university} {settings.name}
+                {settings.name}
               </h1>
+                {settings.isOfficial && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
+                    ✓ 大学公認
+                  </span>
+                )}
+              </div>
               <p className={`text-xs text-white/70 mb-4 leading-relaxed font-light ${previewMode === 'desktop' ? 'sm:text-sm' : ''}`}>
                 {settings.tagline}
               </p>
@@ -124,7 +130,7 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
           </div>
         </div>
       </div>
-
+  )
       {/* Main Content Area */}
       <div className={`mx-auto w-full px-4 ${previewMode === 'mobile' ? 'max-w-[390px]' : 'md:px-0 max-w-5xl'} py-8 flex flex-col gap-6 w-full ${previewMode === 'desktop' ? 'md:flex-row md:items-start md:gap-8' : ''}`}>
         
@@ -423,7 +429,7 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
             <span className="text-[9px] text-gray-400 block mb-1">このページはサークル運営管理アプリ</span>
             <div className="text-xs font-bold text-hojicha-900 flex items-center justify-center gap-1.5 mb-1">
               <div className="w-3.5 h-3.5 bg-hojicha-900 rounded-tl-full rounded-br-full rounded-tr-sm rounded-bl-sm rotate-[-15deg]"></div>
-              <span>ほうじ茶</span>
+              <span>Circla</span>
             </div>
             <span className="text-[9px] text-gray-400 block">を使って管理・作成されています。</span>
           </div>
@@ -431,6 +437,5 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
         </div>
 
       </div>
-    </div>
-  );
+  ;
 }

@@ -26,6 +26,8 @@ interface CircleDataContextValue {
   deleteTask: (taskId: string) => void;
   setTasks: React.Dispatch<React.SetStateAction<CircleTask[]>>;
   viewMode: AppViewMode;
+  hasRegisteredCircle: boolean;
+  completeCircleRegistration: (settings: CircleSettings) => void;
   setViewMode: React.Dispatch<React.SetStateAction<AppViewMode>>;
   selectedEvent: CircleEvent | null;
   setSelectedEvent: React.Dispatch<React.SetStateAction<CircleEvent | null>>;
@@ -39,6 +41,8 @@ const STORAGE_KEYS = {
   events: 'hojicha_events',
   tasks: 'hojicha_tasks',
 };
+
+
 
 function loadFromStorage<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') {
@@ -54,12 +58,28 @@ function loadFromStorage<T>(key: string, fallback: T): T {
 }
 
 export function CircleDataProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useState<CircleSettings>(() => loadFromStorage(STORAGE_KEYS.settings, DEFAULT_CIRCLE_SETTINGS));
+  const [settings, setSettings] = useState<CircleSettings>(() => {
+    const savedSettings = 
+    window.localStorage.getItem('circla_settings');
+    if (savedSettings) {
+      try {
+        return JSON.parse(savedSettings) as CircleSettings;
+      } catch {
+        window.localStorage.removeItem('circla_settings');
+      }
+    }
+
+    return DEFAULT_CIRCLE_SETTINGS;
+
+  });
+  
   const [events, setEvents] = useState<CircleEvent[]>(() => loadFromStorage(STORAGE_KEYS.events, DEFAULT_EVENTS));
   const [tasks, setTasks] = useState<CircleTask[]>(() => loadFromStorage(STORAGE_KEYS.tasks, DEFAULT_TASKS));
-  const [viewMode, setViewMode] = useState<AppViewMode>('app');
+  const [viewMode, setViewMode] = useState<AppViewMode>('list');
   const [selectedEvent, setSelectedEvent] = useState<CircleEvent | null>(null);
-
+  const [hasRegisteredCircle, setHasRegisteredCircle] = useState<boolean>(() => {
+  return window.localStorage.getItem('circla_circle_registered') === 'true';
+});
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
   }, [settings]);
@@ -72,7 +92,14 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
     window.localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
   }, [tasks]);
 
-  const updateSettings = (next: CircleSettings) => setSettings(next);
+  const updateSettings = (next: CircleSettings) => {
+    setSettings(next);
+
+    window.localStorage.setItem(
+      'circla_settings',
+      JSON.stringify(next)
+    );
+  };
 
   const addEvent = (event: Omit<CircleEvent, 'id'>) => {
     setEvents(prev => [...prev, createCircleEvent(event)].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
@@ -95,6 +122,12 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
     setTasks(prev => prev.filter(task => task.id !== taskId));
   };
 
+  const completeCircleRegistration = (nextSettings: CircleSettings) => {
+    setSettings(nextSettings);
+    setHasRegisteredCircle(true);
+    window.localStorage.setItem('circla_circle_registered', 'true');
+    setViewMode('app');
+  };
   const resetData = () => {
     window.localStorage.removeItem(STORAGE_KEYS.settings);
     window.localStorage.removeItem(STORAGE_KEYS.events);
@@ -124,6 +157,8 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
         setViewMode,
         selectedEvent,
         setSelectedEvent,
+        hasRegisteredCircle,
+        completeCircleRegistration,
         resetData,
       }}
     >

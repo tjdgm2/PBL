@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { useCircleData } from '../context/CircleDataContext';
 import { CalendarDays, CheckSquare2, Clock, PlusCircle, ChevronRight, Sparkles } from 'lucide-react';
-import FeedbackPanel from '../components/FeedbackPanel';
 
 interface DashboardScreenProps {
   onOpenEventModal: () => void;
@@ -29,9 +28,11 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
       <section className="rounded-3xl bg-white/95 border border-zinc-200 p-5 shadow-[0_16px_32px_rgba(15,23,42,0.08)]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
+            <span className="text-3xl">{settings.avatarEmoji || '🌿'}</span>
             <div className="text-[10px] uppercase tracking-[0.32em] text-zinc-500 mb-2">{settings.university} / {settings.category}</div>
-            <h1 className="text-2xl font-bold text-zinc-900">おかえり、{settings.name}チーム</h1>
+            <h1 className="text-2xl font-bold text-zinc-900">おかえり、{settings.name}</h1>
             <p className="mt-2 text-sm text-zinc-600 leading-relaxed">運営情報を1つに集約して、新歓期の準備やイベント進行をスマートに。公開ページもすぐに確認できます。</p>
+            <p>{settings.tagline || '紹介文はまだありません'}</p>
           </div>
           <div className="flex gap-2 flex-wrap">
             <button onClick={onOpenEventModal} className="inline-flex items-center gap-2 rounded-2xl bg-[#15321B] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1C4929]">
@@ -129,7 +130,6 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
       </section>
 
       <section>
-        <FeedbackPanel />
       </section>
     </div>
   );

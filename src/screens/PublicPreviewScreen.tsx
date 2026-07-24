@@ -8,7 +8,10 @@ interface PublicPreviewScreenProps {
   onEditSettings: () => void;
 }
 
-export default function PublicPreviewScreen({ onExit, onEditSettings }: PublicPreviewScreenProps) {
+export default function PublicPreviewScreen({ 
+  onExit, 
+  onEditSettings 
+}: PublicPreviewScreenProps) {
   const { settings, events } = useCircleData();
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('mobile');
 
@@ -63,3 +66,4 @@ export default function PublicPreviewScreen({ onExit, onEditSettings }: PublicPr
     </div>
   );
 }
+

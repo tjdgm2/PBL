@@ -9,9 +9,13 @@ import SettingsScreen from './screens/SettingsScreen';
 import MembersScreen from './screens/MembersScreen';
 import PublicPreviewScreen from './screens/PublicPreviewScreen';
 import { Menu, Eye, RotateCcw } from 'lucide-react';
+import CircleListScreen from './screens/CircleListScreen';
+import LoginScreen from './screens/LoginScreen';
+import CircleRegisterScreen from './screens/CircleRegisterScreen';
+import AccountScreen from './screens/AccountScreen';
 
 function AppContent() {
-  const { viewMode, setViewMode, selectedEvent, setSelectedEvent, resetData } = useCircleData();
+  const { viewMode, setViewMode, hasRegisteredCircle, selectedEvent, setSelectedEvent, resetData } = useCircleData();
   const [activeTab, setActiveTab] = useState<CircleTab>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
@@ -24,18 +28,43 @@ function AppContent() {
     settings: '設定・初期化',
     members: '部員一覧',
   };
+if (viewMode === 'list') {
+  return (
+    <CircleListScreen
+      onLogin={() => setViewMode('login')}
+      onOpenCircle={() => setViewMode('public')}
+    />
+  );
+}
 
-  if (viewMode === 'public') {
-    return (
-      <PublicPreviewScreen
-        onExit={() => setViewMode('app')}
-        onEditSettings={() => {
-          setViewMode('app');
-          setActiveTab('settings');
-        }}
-      />
-    );
-  }
+if (viewMode === 'login') {
+  return (
+    <LoginScreen
+      onSuccess={() => setViewMode(
+        hasRegisteredCircle ? 'app' : 'register-circle'
+      )
+    }
+      onBack={() => setViewMode('list')}
+    />
+  );
+}
+if (viewMode === 'register-circle') {
+  return <CircleRegisterScreen/>;
+}
+if (viewMode === 'account') {
+  return <AccountScreen />;
+}
+if (viewMode === 'public') {
+  return (
+    <PublicPreviewScreen
+      onExit={() => setViewMode('list')}
+      onEditSettings={() => {
+        setViewMode('app');
+        setActiveTab('settings');
+      }}
+    />
+  );
+}
 
   return (
     <div className="min-h-screen bg-[#F4F3F0] text-[#2F2E2A] flex overflow-x-hidden selection:bg-hojicha-200">
@@ -67,7 +96,7 @@ function AppContent() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="text-[10px] text-zinc-500 flex items-center gap-2">
-              <span className="font-semibold text-hojicha-900">ほうじ茶</span>
+              <span className="font-semibold text-hojicha-900">Circla</span>
               <span>›</span>
               <span className="font-medium text-zinc-700">{topLabelMap[activeTab]}</span>
             </div>

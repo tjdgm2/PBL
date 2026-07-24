@@ -5,7 +5,7 @@ export type UserFeedbackRating = 'good' | 'neutral' | 'bad';
 
 export type CircleTab = 'home' | 'events' | 'tasks' | 'settings' | 'members';
 export type PublicPreviewTab = 'overview' | 'schedule' | 'members' | 'gallery';
-export type AppViewMode = 'app' | 'public';
+export type AppViewMode = 'list' | 'login' | 'register-circle' | 'app' | 'public' |'account';
 
 export interface CircleEvent {
   id: string;
@@ -42,8 +42,11 @@ export interface CircleSettings {
   category: string;
   memberCount: number;
   avatarEmoji: string;
+  avatarImage?: string;
   tagline: string;
   foundedYear: number;
+
+  isOfficial: boolean;
 }
 
 export interface UserFeedback {
