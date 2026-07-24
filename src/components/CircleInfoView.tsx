@@ -129,8 +129,6 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
             ))}
           </div>
         </div>
-      </div>
-  )
       {/* Main Content Area */}
       <div className={`mx-auto w-full px-4 ${previewMode === 'mobile' ? 'max-w-[390px]' : 'md:px-0 max-w-5xl'} py-8 flex flex-col gap-6 w-full ${previewMode === 'desktop' ? 'md:flex-row md:items-start md:gap-8' : ''}`}>
         
@@ -435,7 +433,7 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
           </div>
 
         </div>
-
       </div>
-  ;
+    </div>
+  );
 }

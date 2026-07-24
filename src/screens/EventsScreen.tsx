@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { useCircleData } from '../context/CircleDataContext';
 import { Calendar, PlusCircle, ChevronRight, Clock, MapPin, Trash2 } from 'lucide-react';
 
@@ -9,8 +9,47 @@ interface EventsScreenProps {
 export default function EventsScreen({ onOpenEventModal }: EventsScreenProps) {
   const { events, deleteEvent, setSelectedEvent } = useCircleData();
   const simulationDate = new Date('2026-06-23');
-
+  const [currentMonth, setCurrentMonth] = useState(
+    new Date(simulationDate.getFullYear(), simulationDate.getMonth(), 1)
+  );
   return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <button
+          onClick={() =>
+            setCurrentMonth(
+              new Date(
+                currentMonth.getFullYear(),
+                currentMonth.getMonth() - 1,
+                1
+              )
+            )
+          }
+          className="rounded-lg border px-3 py-2"
+        >
+          ←
+        </button>
+
+        <h2 className="text-xl font-bold">
+          {currentMonth.getFullYear()}年
+          {currentMonth.getMonth() + 1}月
+        </h2>
+
+        <button
+          onClick={() =>
+            setCurrentMonth(
+              new Date(
+                currentMonth.getFullYear(),
+                currentMonth.getMonth() + 1,
+                1
+              )
+            )
+          }
+          className="rounded-lg border px-3 py-2"
+        >
+          →
+        </button>
+      </div>
     <div className="space-y-4">
       <section className="rounded-3xl bg-white border border-zinc-200 p-5 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -62,5 +101,6 @@ export default function EventsScreen({ onOpenEventModal }: EventsScreenProps) {
         )}
       </div>
     </div>
+  </div>
   );
 }
