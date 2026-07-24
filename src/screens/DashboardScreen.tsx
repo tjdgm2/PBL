@@ -8,7 +8,7 @@ interface DashboardScreenProps {
 }
 
 export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: DashboardScreenProps) {
-  const { settings, events, tasks, setSelectedEvent } = useCircleData();
+  const { settings, events, tasks, toggleTaskCompletion, setSelectedEvent } = useCircleData();
 
   const simulationDate = new Date('2026-06-23');
   const sortedUpcomingEvents = useMemo(
@@ -115,14 +115,35 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
           </div>
           <div className="space-y-3">
             {uncompletedTasks.slice(0, 4).map((task) => (
-              <div key={task.id} className="rounded-3xl border border-zinc-100 p-4 bg-zinc-50">
+              <div 
+                key={task.id} 
+                className="rounded-3xl border border-zinc-100 p-4 bg-zinc-50"
+              >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <p className="text-sm font-semibold text-zinc-900 truncate">{task.title}</p>
-                  <span className="text-[10px] font-semibold uppercase text-zinc-700 bg-white px-2 py-1 rounded-full border border-zinc-200">{task.category}</span>
+                  <p className="text-sm font-semibold text-zinc-900 truncate">
+                    {task.title}
+                  </p>
+                  <span className="text-[10px] font-semibold uppercase text-zinc-700 bg-white px-2 py-1 rounded-full border border-zinc-200">
+                    {task.category}
+                  </span>
                 </div>
-                <p className="text-[11px] text-zinc-500">{task.assignee ? `担当: ${task.assignee}` : '担当未設定'}</p>
-                <p className="text-[11px] text-zinc-500 mt-1">期限: {task.dueDate?.replace(/2026-/, '').replace(/-/g, '/')}</p>
-              </div>
+                <p className="text-[11px] text-zinc-500">
+                  {task.assignee ? `担当: ${task.assignee}` : '担当未設定'}
+                </p>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <p className="text-[11px] text-zinc-500">
+                  期限: {task.dueDate?.replace(/2026-/, '').replace(/-/g, '/')}
+                </p>
+              <button
+                type="button"
+                onClick={() => toggleTaskCompletion(task.id)}
+                className="shrink-0 rounded-xl bg-[#15321B] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1C4929]"
+              >
+                完了
+              </button>
+            </div>
+          </div>
+
             ))}
             {uncompletedTasks.length === 0 && <p className="text-sm text-zinc-500">現在、未完了タスクはありません。</p>}
           </div>

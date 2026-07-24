@@ -12,8 +12,103 @@ export default function EventsScreen({ onOpenEventModal }: EventsScreenProps) {
   const [currentMonth, setCurrentMonth] = useState(
     new Date(simulationDate.getFullYear(), simulationDate.getMonth(), 1)
   );
+  const year = currentMonth.getFullYear();
+const month = currentMonth.getMonth();
+
+const firstDayOfMonth = new Date(year, month, 1);
+const lastDayOfMonth = new Date(year, month + 1, 0);
+
+const startDay = firstDayOfMonth.getDay();
+const daysInMonth = lastDayOfMonth.getDate();
+
+const calendarDays = Array.from(
+  { length: startDay + daysInMonth },
+  (_, index) => {
+    if (index < startDay) {
+      return null;
+    }
+
+    return index - startDay + 1;
+  }
+);
   return (
-    <div>
+    <div><div className="mb-6 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
+  <div className="grid grid-cols-7 border-b border-zinc-200 bg-zinc-50">
+    {['日', '月', '火', '水', '木', '金', '土'].map(
+      (dayName) => (
+        <div
+          key={dayName}
+          className="py-3 text-center text-xs font-semibold text-zinc-500"
+        >
+          {dayName}
+        </div>
+      )
+    )}
+  </div>
+
+  <div className="grid grid-cols-7">
+    {calendarDays.map((day, index) => {
+      if (day === null) {
+        return (
+          <div
+            key={`empty-${index}`}
+            className="min-h-28 border-b border-r border-zinc-100 bg-zinc-50/50"
+          />
+        );
+      }
+
+      const dateString = `${year}-${String(month + 1).padStart(
+        2,
+        '0'
+      )}-${String(day).padStart(2, '0')}`;
+
+      const dayEvents = events.filter(
+        (event) => event.date === dateString
+      );
+
+      const isToday =
+        year === simulationDate.getFullYear() &&
+        month === simulationDate.getMonth() &&
+        day === simulationDate.getDate();
+
+      return (
+        <div
+          key={dateString}
+          className="min-h-28 border-b border-r border-zinc-100 p-2"
+        >
+          <div
+            className={`mb-2 flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
+              isToday
+                ? 'bg-[#15321B] text-white'
+                : 'text-zinc-700'
+            }`}
+          >
+            {day}
+          </div>
+
+          <div className="space-y-1">
+            {dayEvents.slice(0, 2).map((event) => (
+              <button
+                key={event.id}
+                type="button"
+                onClick={() => setSelectedEvent(event)}
+                className="block w-full truncate rounded-lg bg-hojicha-50 px-2 py-1 text-left text-[10px] font-medium text-hojicha-900 hover:bg-hojicha-100"
+              >
+                {event.title}
+              </button>
+            ))}
+
+            {dayEvents.length > 2 && (
+              <p className="text-[10px] text-zinc-400">
+                ほか {dayEvents.length - 2}件
+              </p>
+            )}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</div>
       <div className="mb-6 flex items-center justify-between">
         <button
           onClick={() =>
