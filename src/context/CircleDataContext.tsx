@@ -18,11 +18,15 @@ interface CircleDataContextValue {
   updateSettings: (next: CircleSettings) => void;
   events: CircleEvent[];
   addEvent: (event: Omit<CircleEvent, 'id'>) => void;
+  updateEvent: (eventId: string, next: Omit<CircleEvent, 'id'>) => void;
   deleteEvent: (eventId: string) => void;
   setEvents: React.Dispatch<React.SetStateAction<CircleEvent[]>>;
   tasks: CircleTask[];
   addTask: (task: Omit<CircleTask, 'id' | 'completed'>) => void;
   toggleTaskCompletion: (taskId: string) => void;
+  completeTaskWithUndo: (taskId: string) => void;
+  undoTaskCompletion: () => void;
+  pendingUndoTaskId: string | null;
   deleteTask: (taskId: string) => void;
   setTasks: React.Dispatch<React.SetStateAction<CircleTask[]>>;
   viewMode: AppViewMode;
@@ -75,6 +79,7 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
   
   const [events, setEvents] = useState<CircleEvent[]>(() => loadFromStorage(STORAGE_KEYS.events, DEFAULT_EVENTS));
   const [tasks, setTasks] = useState<CircleTask[]>(() => loadFromStorage(STORAGE_KEYS.tasks, DEFAULT_TASKS));
+  const [pendingUndoTaskId, setPendingUndoTaskId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<AppViewMode>('list');
   const [selectedEvent, setSelectedEvent] = useState<CircleEvent | null>(null);
   const [hasRegisteredCircle, setHasRegisteredCircle] = useState<boolean>(() => {
@@ -105,6 +110,10 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
     setEvents(prev => [...prev, createCircleEvent(event)].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
   };
 
+  const updateEvent = (eventId: string, next: Omit<CircleEvent, 'id'>) => {
+    setEvents(prev => prev.map((event) => event.id === eventId ? { ...event, ...next } : event).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
+  };
+
   const deleteEvent = (eventId: string) => {
     setEvents(prev => prev.filter(event => event.id !== eventId));
     setSelectedEvent(prev => (prev?.id === eventId ? null : prev));
@@ -116,6 +125,27 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
 
   const toggleTaskCompletion = (taskId: string) => {
     setTasks(prev => prev.map(task => task.id === taskId ? { ...task, completed: !task.completed } : task));
+  };
+
+  const completeTaskWithUndo = (taskId: string) => {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task || task.completed) return;
+
+    setTasks(prev => prev.map((item) => item.id === taskId ? { ...item, completed: true } : item));
+
+    setPendingUndoTaskId(taskId);
+    window.clearTimeout((window as Window & { __circlaUndoTimer?: number }).__circlaUndoTimer);
+    (window as Window & { __circlaUndoTimer?: number }).__circlaUndoTimer = window.setTimeout(() => {
+      setPendingUndoTaskId(null);
+    }, 5000);
+  };
+
+  const undoTaskCompletion = () => {
+    if (!pendingUndoTaskId) return;
+
+    setTasks(prev => prev.map((task) => task.id === pendingUndoTaskId ? { ...task, completed: false } : task));
+    setPendingUndoTaskId(null);
+    window.clearTimeout((window as Window & { __circlaUndoTimer?: number }).__circlaUndoTimer);
   };
 
   const deleteTask = (taskId: string) => {
@@ -146,11 +176,15 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
         updateSettings,
         events,
         addEvent,
+        updateEvent,
         deleteEvent,
         setEvents,
         tasks,
         addTask,
         toggleTaskCompletion,
+        completeTaskWithUndo,
+        undoTaskCompletion,
+        pendingUndoTaskId,
         deleteTask,
         setTasks,
         viewMode,

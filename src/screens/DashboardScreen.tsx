@@ -8,7 +8,7 @@ interface DashboardScreenProps {
 }
 
 export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: DashboardScreenProps) {
-  const { settings, events, tasks, toggleTaskCompletion, setSelectedEvent } = useCircleData();
+  const { settings, events, tasks, completeTaskWithUndo, setSelectedEvent } = useCircleData();
 
   const simulationDate = new Date('2026-06-23');
   const sortedUpcomingEvents = useMemo(
@@ -24,8 +24,8 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
     : null;
 
   return (
-    <div className="space-y-4">
-      <section className="rounded-3xl bg-white/95 border border-zinc-200 p-5 shadow-[0_16px_32px_rgba(15,23,42,0.08)]">
+    <div className="stack-md">
+      <section className="rounded-[28px] border border-zinc-200 bg-white/95 p-5 shadow-[0_16px_32px_rgba(15,23,42,0.08)] sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <span className="text-3xl">{settings.avatarEmoji || '🌿'}</span>
@@ -45,8 +45,8 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
         </div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <article className="rounded-3xl bg-white border border-zinc-200 p-4 shadow-sm">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <article className="rounded-[24px] border border-zinc-200 bg-white p-4 shadow-sm">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] text-zinc-400 mb-3">
             <CalendarDays className="w-4 h-4 text-hojicha-700" />
             近日イベント
@@ -75,9 +75,9 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
         </article>
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-4">
-        <div className="rounded-3xl bg-white border border-zinc-200 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="rounded-[24px] border border-zinc-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.28em] text-zinc-400 mb-2">近日イベント</p>
               <h2 className="text-lg font-semibold text-zinc-900">次の3件</h2>
@@ -117,32 +117,37 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
             {uncompletedTasks.slice(0, 4).map((task) => (
               <div 
                 key={task.id} 
-                className="rounded-3xl border border-zinc-100 p-4 bg-zinc-50"
+                className="rounded-3xl border border-zinc-100 bg-zinc-50 p-4"
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <p className="text-sm font-semibold text-zinc-900 truncate">
-                    {task.title}
-                  </p>
-                  <span className="text-[10px] font-semibold uppercase text-zinc-700 bg-white px-2 py-1 rounded-full border border-zinc-200">
-                    {task.category}
-                  </span>
+                <div className="flex items-start gap-3">
+                  <div className={`mt-1 h-full min-h-10 w-1.5 shrink-0 rounded-full ${task.color === 'rose' ? 'bg-rose-500' : task.color === 'blue' ? 'bg-sky-500' : task.color === 'emerald' ? 'bg-emerald-500' : task.color === 'violet' ? 'bg-violet-500' : task.color === 'slate' ? 'bg-slate-500' : 'bg-amber-500'}`} />
+                  <div className="flex-1">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <p className="truncate text-sm font-semibold text-zinc-900">
+                        {task.title}
+                      </p>
+                      <span className="rounded-full border border-zinc-200 bg-white px-2 py-1 text-[10px] font-semibold uppercase text-zinc-700">
+                        {task.category}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-zinc-500">
+                      {task.assignee ? `担当: ${task.assignee}` : '担当未設定'}
+                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <p className="text-[11px] text-zinc-500">
+                        期限: {task.dueDate?.replace(/2026-/, '').replace(/-/g, '/')}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => completeTaskWithUndo(task.id)}
+                        className="shrink-0 rounded-xl bg-[#15321B] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1C4929]"
+                      >
+                        完了
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <p className="text-[11px] text-zinc-500">
-                  {task.assignee ? `担当: ${task.assignee}` : '担当未設定'}
-                </p>
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <p className="text-[11px] text-zinc-500">
-                  期限: {task.dueDate?.replace(/2026-/, '').replace(/-/g, '/')}
-                </p>
-              <button
-                type="button"
-                onClick={() => toggleTaskCompletion(task.id)}
-                className="shrink-0 rounded-xl bg-[#15321B] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1C4929]"
-              >
-                完了
-              </button>
-            </div>
-          </div>
+              </div>
 
             ))}
             {uncompletedTasks.length === 0 && <p className="text-sm text-zinc-500">現在、未完了タスクはありません。</p>}

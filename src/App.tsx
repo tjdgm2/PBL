@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CircleTab, CircleEventCategory, CircleTaskCategory, CircleEvent } from './models/circle';
+import { CircleTab, CircleEventCategory, CircleTaskCategory, CircleEvent, TaskColor } from './models/circle';
 import { CircleDataProvider, useCircleData } from './context/CircleDataContext';
 import Sidebar from './components/Sidebar';
 import DashboardScreen from './screens/DashboardScreen';
@@ -15,7 +15,7 @@ import CircleRegisterScreen from './screens/CircleRegisterScreen';
 import AccountScreen from './screens/AccountScreen';
 
 function AppContent() {
-  const { viewMode, setViewMode, hasRegisteredCircle, selectedEvent, setSelectedEvent, resetData } = useCircleData();
+  const { viewMode, setViewMode, hasRegisteredCircle, selectedEvent, setSelectedEvent, resetData, pendingUndoTaskId, undoTaskCompletion, tasks } = useCircleData();
   const [activeTab, setActiveTab] = useState<CircleTab>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
@@ -120,6 +120,18 @@ if (viewMode === 'public') {
         </header>
 
         <main className="flex-1 overflow-y-auto px-4 py-4 md:px-6">
+          {pendingUndoTaskId && (
+            <div className="mx-auto mb-4 flex max-w-7xl items-center justify-between gap-3 rounded-2xl border border-hojicha-200 bg-hojicha-50 px-4 py-3 text-sm text-hojicha-900 shadow-sm">
+              <span>「{tasks.find((task) => task.id === pendingUndoTaskId)?.title || 'タスク'}」を完了にしました。5秒以内なら元に戻せます。</span>
+              <button
+                type="button"
+                onClick={undoTaskCompletion}
+                className="rounded-full bg-hojicha-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-hojicha-800"
+              >
+                元に戻す
+              </button>
+            </div>
+          )}
           <div className="mx-auto w-full max-w-7xl">
             {activeTab === 'home' && (
               <DashboardScreen onOpenEventModal={() => setIsEventModalOpen(true)} onOpenTaskModal={() => setIsTaskModalOpen(true)} />
@@ -139,39 +151,61 @@ if (viewMode === 'public') {
   );
 }
 
-function EventModal({ onClose }: { onClose: () => void }) {
-  const { addEvent } = useCircleData();
+function EventModal({ onClose, event, mode = 'create' }: { onClose: () => void; event?: CircleEvent; mode?: 'create' | 'edit' }) {
+  const { addEvent, updateEvent } = useCircleData();
   const [form, setForm] = useState<{
     title: string;
     date: string;
+    startDate: string;
+    endDate: string;
     time: string;
     location: string;
     category: CircleEventCategory;
     description: string;
     attendeesCount: number;
   }>({
-    title: '',
-    date: '2026-06-25',
-    time: '18:00',
-    location: '',
-    category: '練習',
-    description: '',
-    attendeesCount: 0,
+    title: event?.title ?? '',
+    date: event?.date ?? '2026-06-25',
+    startDate: event?.startDate ?? event?.date ?? '2026-06-25',
+    endDate: event?.endDate ?? event?.date ?? '2026-06-25',
+    time: event?.time ?? '18:00',
+    location: event?.location ?? '',
+    category: event?.category ?? '練習',
+    description: event?.description ?? '',
+    attendeesCount: event?.attendeesCount ?? 0,
   });
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.title.trim()) return;
-    addEvent(form);
+
+    const payload = {
+      title: form.title,
+      date: form.startDate || form.date,
+      startDate: form.startDate || form.date,
+      endDate: form.endDate || form.startDate || form.date,
+      time: form.time,
+      location: form.location,
+      category: form.category,
+      description: form.description,
+      attendeesCount: form.attendeesCount,
+    };
+
+    if (mode === 'edit' && event) {
+      updateEvent(event.id, payload);
+    } else {
+      addEvent(payload);
+    }
+
     onClose();
-    setForm({ title: '', date: '2026-06-25', time: '18:00', location: '', category: '練習', description: '', attendeesCount: 0 });
+    setForm({ title: '', date: '2026-06-25', startDate: '2026-06-25', endDate: '2026-06-25', time: '18:00', location: '', category: '練習', description: '', attendeesCount: 0 });
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-3xl bg-white border border-zinc-200 shadow-2xl overflow-hidden">
         <div className="bg-hojicha-900 text-white px-5 py-4 flex items-center justify-between">
-          <p className="text-sm font-semibold">新規予定を登録</p>
+          <p className="text-sm font-semibold">{mode === 'edit' ? '予定を編集' : '新規予定を登録'}</p>
           <button onClick={onClose} className="p-1 rounded-md text-white/70 hover:text-white">×</button>
         </div>
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
@@ -188,26 +222,35 @@ function EventModal({ onClose }: { onClose: () => void }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-[10px] font-bold text-zinc-500 uppercase">
-              日付
+              開始日
               <input
                 type="date"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                value={form.startDate}
+                onChange={(e) => setForm({ ...form, startDate: e.target.value, date: e.target.value })}
                 className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
                 required
               />
             </label>
             <label className="block text-[10px] font-bold text-zinc-500 uppercase">
-              開始時間
+              終了日
               <input
-                type="time"
-                value={form.time}
-                onChange={(e) => setForm({ ...form, time: e.target.value })}
+                type="date"
+                value={form.endDate}
+                onChange={(e) => setForm({ ...form, endDate: e.target.value })}
                 className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
-                required
               />
             </label>
           </div>
+          <label className="block text-[10px] font-bold text-zinc-500 uppercase">
+            開始時間
+            <input
+              type="time"
+              value={form.time}
+              onChange={(e) => setForm({ ...form, time: e.target.value })}
+              className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
+              required
+            />
+          </label>
           <div>
             <label className="block text-[10px] font-bold text-zinc-500 uppercase mb-1.5">場所</label>
             <input
@@ -259,7 +302,7 @@ function EventModal({ onClose }: { onClose: () => void }) {
               キャンセル
             </button>
             <button type="submit" className="rounded-3xl bg-hojicha-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-hojicha-800">
-              予定を追加
+              {mode === 'edit' ? '変更を保存' : '予定を追加'}
             </button>
           </div>
         </form>
@@ -276,12 +319,14 @@ function TaskModal({ onClose }: { onClose: () => void }) {
     assignee: string;
     category: CircleTaskCategory;
     priority: 'low' | 'medium' | 'high';
+    color: TaskColor;
   }>({
     title: '',
     dueDate: '2026-06-25',
     assignee: '',
     category: '広報',
     priority: 'medium',
+    color: 'amber',
   });
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -289,7 +334,7 @@ function TaskModal({ onClose }: { onClose: () => void }) {
     if (!form.title.trim()) return;
     addTask(form);
     onClose();
-    setForm({ title: '', dueDate: '2026-06-25', assignee: '', category: '広報', priority: 'medium' });
+    setForm({ title: '', dueDate: '2026-06-25', assignee: '', category: '広報', priority: 'medium', color: 'amber' });
   };
 
   return (
@@ -361,6 +406,32 @@ function TaskModal({ onClose }: { onClose: () => void }) {
               </select>
             </label>
           </div>
+          <div>
+            <label className="mb-1 block text-[10px] font-bold text-zinc-500 uppercase">色</label>
+            <div className="flex flex-wrap gap-2">
+              {([
+                { value: 'amber', label: 'アンバー', className: 'bg-amber-500' },
+                { value: 'rose', label: 'ローズ', className: 'bg-rose-500' },
+                { value: 'blue', label: 'ブルー', className: 'bg-sky-500' },
+                { value: 'emerald', label: 'エメラルド', className: 'bg-emerald-500' },
+                { value: 'violet', label: 'バイオレット', className: 'bg-violet-500' },
+                { value: 'slate', label: 'スレート', className: 'bg-slate-500' },
+              ] as const).map((color) => {
+                const isSelected = form.color === color.value;
+                return (
+                  <button
+                    key={color.value}
+                    type="button"
+                    onClick={() => setForm({ ...form, color: color.value })}
+                    className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition ${isSelected ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'}`}
+                  >
+                    <span className={`h-3.5 w-3.5 rounded-full ${color.className}`} />
+                    {color.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={onClose} className="rounded-3xl border border-zinc-200 px-5 py-3 text-sm text-zinc-600 transition hover:bg-zinc-50">
               キャンセル
@@ -376,7 +447,12 @@ function TaskModal({ onClose }: { onClose: () => void }) {
 }
 
 function EventDetailModal({ event, onClose }: { event: CircleEvent; onClose: () => void }) {
-  const { deleteEvent } = useCircleData();
+  const { deleteEvent, setSelectedEvent } = useCircleData();
+  const [isEditing, setIsEditing] = useState(false);
+
+  if (isEditing) {
+    return <EventModal event={event} mode="edit" onClose={() => { setIsEditing(false); onClose(); }} />;
+  }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
@@ -401,9 +477,14 @@ function EventDetailModal({ event, onClose }: { event: CircleEvent; onClose: () 
             <button onClick={() => { deleteEvent(event.id); onClose(); }} className="rounded-3xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50">
               削除する
             </button>
-            <button onClick={onClose} className="rounded-3xl bg-hojicha-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-hojicha-800">
-              閉じる
-            </button>
+            <div className="flex gap-2">
+              <button onClick={() => setIsEditing(true)} className="rounded-3xl border border-zinc-200 px-5 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50">
+                編集する
+              </button>
+              <button onClick={onClose} className="rounded-3xl bg-hojicha-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-hojicha-800">
+                閉じる
+              </button>
+            </div>
           </div>
         </div>
       </div>

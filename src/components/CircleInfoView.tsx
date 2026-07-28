@@ -75,34 +75,37 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
             <div className={`w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-3xl shadow-inner shrink-0 select-none ${previewMode === 'desktop' ? 'md:w-20 md:h-20 md:text-4xl' : ''}`}>
               {settings.avatarEmoji || '🎸'}
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="w-full min-w-0 flex-1">
               <div className="text-[11px] text-white/60 tracking-widest font-semibold uppercase mb-1">
                 {settings.university} • {settings.category}
               </div>
-              <h1 className={`text-2xl font-bold text-white mb-2 tracking-tight truncate ${previewMode === 'desktop' ? 'md:text-3xl' : ''}`}>
+              <h1 className={`mb-2 text-2xl font-bold leading-tight tracking-tight text-white break-words ${previewMode === 'desktop' ? 'md:text-3xl' : ''}`}>
                 {settings.name}
               </h1>
+
+              <div className="mb-3 flex flex-wrap items-center gap-2">
                 {settings.isOfficial && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
                     ✓ 大学公認
                   </span>
                 )}
               </div>
-              <p className={`text-xs text-white/70 mb-4 leading-relaxed font-light ${previewMode === 'desktop' ? 'sm:text-sm' : ''}`}>
+
+              <p className={`mb-4 max-w-full whitespace-normal break-words text-xs leading-relaxed font-light text-white/70 ${previewMode === 'desktop' ? 'sm:text-sm' : ''}`}>
                 {settings.tagline}
               </p>
-              
-                  <div className="flex flex-wrap gap-2">
-                <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-full border border-white/30 text-white/90">
+
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full border border-white/30 px-2.5 py-0.5 text-[10px] font-medium text-white/90">
                   初心者歓迎
                 </span>
-                <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-full border border-white/30 text-white/90">
+                <span className="rounded-full border border-white/30 px-2.5 py-0.5 text-[10px] font-medium text-white/90">
                   他大・インカレ歓迎
                 </span>
-                <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-white">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-medium text-white">
                   📍 {settings.university === '東京大学' ? '本郷・駒場' : 'キャンパス'}
                 </span>
-                <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-white">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-medium text-white">
                   🔥 設立 {settings.foundedYear}年
                 </span>
               </div>
@@ -110,15 +113,15 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex gap-2 mt-6 border-b border-white/10 overflow-x-auto whitespace-nowrap pb-2 scrollbar-none">
+          <div className="mt-6 flex gap-2 overflow-x-auto border-b border-white/10 pb-2 scrollbar-none">
             {(['overview', 'schedule', 'members', 'gallery'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`min-w-max px-4 py-3 text-xs font-medium transition-all relative border-b-2 cursor-pointer ${previewMode === 'desktop' ? 'md:text-sm' : ''} ${
-                  activeTab === tab 
-                    ? 'text-white border-white' 
-                    : 'text-white/60 border-transparent hover:text-white/80'
+                className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-[11px] font-medium transition-all cursor-pointer ${previewMode === 'desktop' ? 'md:text-sm md:px-4' : ''} ${
+                  activeTab === tab
+                    ? 'border-white text-white'
+                    : 'border-transparent text-white/60 hover:text-white/80'
                 }`}
               >
                 {tab === 'overview' && '概要'}
@@ -137,26 +140,26 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
           {activeTab === 'overview' && (
             <>
               {/* Quick KPI stats */}
-              <div className={`grid grid-cols-1 gap-3 bg-hojicha-900/10 border border-hojicha-900/10 rounded-xl overflow-hidden bg-white shadow-notion ${previewMode === 'desktop' ? 'sm:grid-cols-2 md:grid-cols-4' : ''}`}>
-                <div className="bg-white p-4 text-center">
-                  <div className="text-[10px] text-gray-400 mb-1 font-medium">メンバー数</div>
-                  <div className="text-xl font-bold text-hojicha-900">{settings.memberCount}</div>
-                  <span className="text-[10px] text-gray-500">人</span>
+              <div className={`grid grid-cols-1 gap-3 ${previewMode === 'desktop' ? 'sm:grid-cols-2 md:grid-cols-4' : ''}`}>
+                <div className="min-h-[104px] rounded-[16px] border border-zinc-200 bg-white p-4 text-center shadow-[var(--shadow-soft)]">
+                  <div className="mb-1 text-[10px] font-medium text-[color:var(--color-text-secondary)]">メンバー数</div>
+                  <div className="text-xl font-bold text-[color:var(--color-text-primary)]">{settings.memberCount}</div>
+                  <span className="text-[10px] text-[color:var(--color-text-secondary)]">人</span>
                 </div>
-                <div className="bg-white p-4 text-center">
-                  <div className="text-[10px] text-gray-400 mb-1 font-medium">設立年</div>
-                  <div className="text-xl font-bold text-hojicha-900">{settings.foundedYear}</div>
-                  <span className="text-[10px] text-gray-500">年</span>
+                <div className="min-h-[104px] rounded-[16px] border border-zinc-200 bg-white p-4 text-center shadow-[var(--shadow-soft)]">
+                  <div className="mb-1 text-[10px] font-medium text-[color:var(--color-text-secondary)]">設立年</div>
+                  <div className="text-xl font-bold text-[color:var(--color-text-primary)]">{settings.foundedYear}</div>
+                  <span className="text-[10px] text-[color:var(--color-text-secondary)]">年</span>
                 </div>
-                <div className="bg-white p-4 text-center">
-                  <div className="text-[10px] text-gray-400 mb-1 font-medium">活動頻度</div>
-                  <div className="text-xl font-bold text-hojicha-900">週2</div>
-                  <span className="text-[10px] text-gray-500">回</span>
+                <div className="min-h-[104px] rounded-[16px] border border-zinc-200 bg-white p-4 text-center shadow-[var(--shadow-soft)]">
+                  <div className="mb-1 text-[10px] font-medium text-[color:var(--color-text-secondary)]">活動頻度</div>
+                  <div className="text-xl font-bold text-[color:var(--color-text-primary)]">週2</div>
+                  <span className="text-[10px] text-[color:var(--color-text-secondary)]">回</span>
                 </div>
-                <div className="bg-white p-4 text-center">
-                  <div className="text-[10px] text-gray-400 mb-1 font-medium">年会費</div>
-                  <div className="text-xl font-bold text-hojicha-900">5k</div>
-                  <span className="text-[10px] text-gray-500">円</span>
+                <div className="min-h-[104px] rounded-[16px] border border-zinc-200 bg-white p-4 text-center shadow-[var(--shadow-soft)]">
+                  <div className="mb-1 text-[10px] font-medium text-[color:var(--color-text-secondary)]">年会費</div>
+                  <div className="text-xl font-bold text-[color:var(--color-text-primary)]">5k</div>
+                  <span className="text-[10px] text-[color:var(--color-text-secondary)]">円</span>
                 </div>
               </div>
 

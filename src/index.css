@@ -1,13 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-display: "M PLUS Rounded 1c", "Nunito", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  
-  /* Hojicha High-Density Theme: Deep roasted tea forest green & earthy ochre tones */
-  --color-hojicha-950: #0E2213; /* Very dark tea */
-  --color-hojicha-900: #15321B; /* Deep roasted tea green */
+
+  /* Existing Hojicha theme preserved */
+  --color-hojicha-950: #0E2213;
+  --color-hojicha-900: #15321B;
   --color-hojicha-800: #1D4425;
   --color-hojicha-700: #265B32;
   --color-hojicha-600: #327842;
@@ -15,18 +16,108 @@
   --color-hojicha-200: #B7DFBE;
   --color-hojicha-100: #DBEFE0;
   --color-hojicha-50: #EEFAF1;
-  --color-hojicha-amber: #A0522D; /* Earthy sienna / Hojicha roasted amber */
-  --color-hojicha-ochre: #8B5A2B; /* Warm clay earth */
-  
+  --color-hojicha-amber: #A0522D;
+  --color-hojicha-ochre: #8B5A2B;
+
+  /* iOS-inspired design tokens */
+  --color-apple-primary: #5FBF8F;
+  --color-apple-primary-strong: #3FA871;
+  --color-apple-primary-soft: #E4F5EC;
+  --color-apple-accent: #FFB199;
+  --color-apple-bg: #FAFBF8;
+  --color-apple-text: #2D3436;
+  --color-apple-text-muted: #8E9B97;
+  --color-apple-surface: #FFFFFF;
+
+  --radius-card: 20px;
+  --radius-button: 16px;
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.05);
+  --touch-target: 44px;
+  --backdrop-tab: rgba(255, 255, 255, 0.72);
+  --blur-tab: blur(20px);
+
   --shadow-flat-border: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-notion: 0px 1px 2px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(0, 0, 0, 0.02);
 }
 
+:root {
+  --color-primary: var(--color-apple-primary);
+  --color-primary-strong: var(--color-apple-primary-strong);
+  --color-primary-soft: var(--color-apple-primary-soft);
+  --color-accent: var(--color-apple-accent);
+  --color-app-bg: var(--color-apple-bg);
+  --color-text-primary: var(--color-apple-text);
+  --color-text-secondary: var(--color-apple-text-muted);
+  --color-surface: var(--color-apple-surface);
+  --radius-card: 20px;
+  --radius-button: 16px;
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.05);
+  --touch-target: 44px;
+  --backdrop-tab: rgba(255, 255, 255, 0.72);
+  --blur-tab: blur(20px);
+}
+
 body {
   font-family: var(--font-sans);
-  background-color: #F6F5F2; /* Tighter warm gray/beige backdrop */
-  color: #2F2E2A; /* Rich deep charcoal text */
+  background-color: var(--color-app-bg);
+  color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .page-shell {
+    @apply min-h-screen bg-[#F4F3F0] text-zinc-900;
+  }
+
+  .page-container {
+    @apply mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8;
+  }
+
+  .page-card {
+    @apply rounded-[28px] border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8;
+  }
+
+  .page-header {
+    @apply mb-6 sm:mb-8;
+  }
+
+  .page-title {
+    @apply text-2xl font-bold text-hojicha-900 sm:text-3xl;
+  }
+
+  .page-subtitle {
+    @apply mt-2 text-sm leading-6 text-zinc-500;
+  }
+
+  .section-label {
+    @apply text-[10px] font-semibold uppercase tracking-[0.24em] text-zinc-400;
+  }
+
+  .section-title {
+    @apply text-lg font-semibold text-zinc-900;
+  }
+
+  .form-label {
+    @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-600;
+  }
+
+  .form-input {
+    @apply w-full rounded-2xl border border-zinc-200 px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100;
+  }
+
+  .stack-sm {
+    @apply space-y-3;
+  }
+
+  .stack-md {
+    @apply space-y-4;
+  }
+
+  .stack-lg {
+    @apply space-y-6;
+  }
 }
 
 /* Custom crisp scroller */

@@ -53,8 +53,8 @@ export default function CircleRegisterScreen() {
 };
 
   return (
-    <div className="min-h-screen bg-[#F4F3F0] px-4 py-10">
-      <div className="mx-auto w-full max-w-xl rounded-3xl border border-zinc-200 bg-white p-7 shadow-sm">
+    <div className="page-shell px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full max-w-xl rounded-[28px] border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-xs font-semibold tracking-[0.2em] text-hojicha-700">
           CIRCLE REGISTRATION
         </p>

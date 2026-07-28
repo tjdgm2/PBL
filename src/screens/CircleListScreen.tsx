@@ -13,9 +13,9 @@ export default function CircleListScreen({
   const { settings } = useCircleData();
 
   return (
-    <div className="min-h-screen bg-[#F4F3F0] text-zinc-900">
+    <div className="page-shell">
       <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+        <div className="page-container flex items-center justify-between gap-4 py-4">
           <div>
             <h1 className="text-xl font-bold text-hojicha-900">
               Circla
@@ -35,17 +35,17 @@ export default function CircleListScreen({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5 py-10">
-        <div className="mb-8">
+      <main className="page-container">
+        <div className="page-header">
           <p className="text-xs font-semibold tracking-[0.2em] text-hojicha-700">
             CIRCLE SEARCH
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold">
+          <h2 className="mt-2 text-3xl font-bold text-zinc-900">
             サークルを見つける
           </h2>
 
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="page-subtitle">
             活動内容やイベント情報を確認できます。
           </p>
         </div>

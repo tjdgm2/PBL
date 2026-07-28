@@ -1,6 +1,7 @@
 export type CircleEventCategory = '新歓' | '練習' | '会議' | 'ライブ' | '合宿' | 'その他';
 export type CircleTaskCategory = '広報' | '会場' | '会計' | '機材' | '企画' | 'その他';
 export type TaskPriority = 'low' | 'medium' | 'high';
+export type TaskColor = 'amber' | 'rose' | 'blue' | 'emerald' | 'violet' | 'slate';
 export type UserFeedbackRating = 'good' | 'neutral' | 'bad';
 
 export type CircleTab = 'home' | 'events' | 'tasks' | 'settings' | 'members';
@@ -11,6 +12,8 @@ export interface CircleEvent {
   id: string;
   title: string;
   date: string; // YYYY-MM-DD
+  startDate?: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD
   time: string; // HH:MM
   location: string;
   category: CircleEventCategory;
@@ -26,6 +29,7 @@ export interface CircleTask {
   assignee?: string;
   category: CircleTaskCategory;
   priority: TaskPriority;
+  color?: TaskColor;
 }
 
 export interface CircleMember {

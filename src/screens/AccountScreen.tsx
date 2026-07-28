@@ -19,8 +19,8 @@ export default function AccountScreen() {
   const [role, setRole] = useState(initialAccount.role);
 
   return (
-    <div className="min-h-screen bg-[#F4F3F0] px-4 py-10">
-      <div className="mx-auto max-w-2xl rounded-3xl border border-zinc-200 bg-white p-8 shadow-sm">
+    <div className="page-shell px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-2xl rounded-[28px] border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
         <button
           type="button"
           onClick={() => setViewMode('app')}

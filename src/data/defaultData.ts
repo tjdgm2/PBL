@@ -53,7 +53,8 @@ export const DEFAULT_TASKS: CircleTask[] = [
     dueDate: '2026-06-24',
     assignee: '鈴木（広報）',
     category: '広報',
-    priority: 'high'
+    priority: 'high',
+    color: 'rose'
   },
   {
     id: 'task-2',
@@ -62,7 +63,8 @@ export const DEFAULT_TASKS: CircleTask[] = [
     dueDate: '2026-06-26',
     assignee: '佐藤（副代表）',
     category: '会場',
-    priority: 'medium'
+    priority: 'medium',
+    color: 'blue'
   },
   {
     id: 'task-3',
@@ -71,7 +73,8 @@ export const DEFAULT_TASKS: CircleTask[] = [
     dueDate: '2026-06-22',
     assignee: '高橋（会計）',
     category: '会計',
-    priority: 'medium'
+    priority: 'medium',
+    color: 'amber'
   },
   {
     id: 'task-4',
@@ -80,6 +83,7 @@ export const DEFAULT_TASKS: CircleTask[] = [
     dueDate: '2026-07-02',
     assignee: '田中（機材管理）',
     category: '機材',
-    priority: 'low'
+    priority: 'low',
+    color: 'emerald'
   }
 ];
