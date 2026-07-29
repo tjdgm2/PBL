@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CircleTab, CircleEventCategory, CircleTaskCategory, CircleEvent, TaskColor } from './models/circle';
+import { CircleTab, CircleEventCategory, CircleTaskCategory, CircleEvent, CircleTask, TaskColor } from './models/circle';
 import { CircleDataProvider, useCircleData } from './context/CircleDataContext';
 import Sidebar from './components/Sidebar';
 import DashboardScreen from './screens/DashboardScreen';
@@ -21,7 +21,8 @@ function AppContent() {
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isMemberTaskModalOpen, setIsMemberTaskModalOpen] = useState(false);
-
+  const [editingTask, setEditingTask] = useState<CircleTask | null>(null);
+  
   const topLabelMap: Record<CircleTab, string> = {
     home: 'ホーム',
     events: 'イベント一覧',
@@ -135,13 +136,24 @@ if (viewMode === 'public') {
           )}
           <div className="mx-auto w-full max-w-7xl">
             {activeTab === 'home' && (
-              <DashboardScreen onOpenEventModal={() => setIsEventModalOpen(true)} onOpenTaskModal={() => setIsTaskModalOpen(true)} />
+              <DashboardScreen 
+                onOpenEventModal={() => setIsEventModalOpen(true)} 
+                onOpenTaskModal={() => setIsTaskModalOpen(true)} 
+                onEditTask={(task) => {
+                  setEditingTask(task);
+                  setIsTaskModalOpen(true);
+                }}
+              />
             )}
             {activeTab === 'events' && <EventsScreen onOpenEventModal={() => setIsEventModalOpen(true)} />}
             {activeTab === 'tasks' && 
               <TasksScreen 
                 onOpenTaskModal={() => setIsTaskModalOpen(true)}
                 onOpenMemberTaskModal={() => setIsMemberTaskModalOpen(true)}
+                onEditTask={(task) => {
+                  setEditingTask(task);
+                  setIsTaskModalOpen(true);
+                }}
             />}
             {activeTab === 'settings' && <SettingsScreen />}
             {activeTab === 'members' && <MembersScreen />}
@@ -150,7 +162,13 @@ if (viewMode === 'public') {
       </div>
 
       {isEventModalOpen && <EventModal onClose={() => setIsEventModalOpen(false)} />}
-      {isTaskModalOpen && <TaskModal initialType="management" onClose={() => setIsTaskModalOpen(false)} />}
+      {isTaskModalOpen && 
+        <TaskModal 
+          initialType="management" 
+          editingTask={editingTask}
+          onClose={() => setIsTaskModalOpen(false)} 
+        />
+      }
       {isMemberTaskModalOpen && ( <TaskModal initialType="members" onClose={() => setIsMemberTaskModalOpen(false)} /> )}
       {selectedEvent && <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />}
     </div>
@@ -328,14 +346,17 @@ type MemberTaskCategory =
 function TaskModal({
   onClose,
   initialType = 'management',
+  editingTask,
 }: {
   onClose: () => void;
   initialType?: TaskModalType;
+  editingTask?: CircleTask | null;
 }) {
   const {
     addTask,
+    updateTask,
     addMemberTrackingTask,
-    memberTrackingTasks,
+    members,
   } = useCircleData();
 
   // 現在選択しているタスクの種類
@@ -343,18 +364,18 @@ function TaskModal({
     useState<TaskModalType>(initialType);
 
   // どちらのタスクにも共通する入力内容
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(editingTask?.title ?? '');
   const [dueDate, setDueDate] =
-    useState('2026-06-25');
+    useState(editingTask?.dueDate ?? '2026-06-25');
 
   // 運営タスク専用
-  const [assignee, setAssignee] = useState('');
+  const [assignee, setAssignee] = useState(editingTask?.assignee ?? '');
   const [managementCategory, setManagementCategory] =
-    useState<CircleTaskCategory>('広報');
+    useState<CircleTaskCategory>(editingTask?.category ?? '広報');
   const [priority, setPriority] =
-    useState<'low' | 'medium' | 'high'>('medium');
+    useState<'low' | 'medium' | 'high'>(editingTask?.priority ?? 'medium');
   const [color, setColor] =
-    useState<TaskColor>('amber');
+    useState<TaskColor>(editingTask?.color ?? 'amber');
 
   // 部員対応タスク専用
   const [memberCategory, setMemberCategory] =
@@ -382,7 +403,7 @@ function TaskModal({
     if (!title.trim()) return;
 
     if (taskType === 'management') {
-      addTask({
+      const taskData = ({
         title: title.trim(),
         dueDate,
         assignee,
@@ -390,22 +411,28 @@ function TaskModal({
         priority,
         color,
       });
+
+      if(editingTask) {
+        console.log('更新対象：', editingTask.id);
+
+        console.log('更新内容：', taskData);
+        updateTask(editingTask.id, taskData);
+      } else {
+        addTask(taskData);
+      }
     } else {
       /*
        * 既存の部員対応タスクから部員一覧を取得し、
        * 全員を未完了の状態で登録する。
        */
-      const currentMembers =
-        memberTrackingTasks[0]?.members ?? [];
-
       addMemberTrackingTask({
         title: title.trim(),
         dueDate,
         description,
         category: memberCategory,
-        members: currentMembers.map((member) => ({
-          memberId: member.memberId,
-          memberName: member.memberName,
+        members: members.map((member) => ({
+          memberId: member.id,
+          memberName: member.name,
           completed: false,
         })),
       });
@@ -454,11 +481,12 @@ function TaskModal({
         {/* モーダル上部 */}
         <div className="flex items-center justify-between bg-hojicha-900 px-5 py-4 text-white">
           <p className="text-sm font-semibold">
-            {taskType === 'management'
-              ? '運営タスクを追加'
-              : '部員対応タスクを追加'}
+            {editingTask
+              ? '運営タスクを編集'
+              : taskType === 'management'
+                ? '運営タスクを追加'
+                : '部員対応タスクを追加'}
           </p>
-
           <button
             type="button"
             onClick={onClose}
@@ -702,9 +730,11 @@ function TaskModal({
               type="submit"
               className="rounded-3xl bg-hojicha-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-hojicha-800"
             >
-              {taskType === 'management'
-                ? '運営タスクを追加'
-                : '部員対応タスクを追加'}
+              {editingTask
+                ? '更新する'
+                : taskType === 'management'
+                  ? '運営タスクを追加'
+                  : '部員対応タスクを追加'}
             </button>
           </div>
         </form>

@@ -2,15 +2,9 @@ import React from 'react';
 import { useCircleData } from '../context/CircleDataContext';
 import { Users } from 'lucide-react';
 
-const members = [
-  { id: 'member-1', name: '田中 誠', role: '代表・機材統括', department: '工学部3年', emoji: '田' },
-  { id: 'member-2', name: '山田 花子', role: '副代表・企画運営', department: '文学部3年', emoji: '山' },
-  { id: 'member-3', name: '佐藤 健', role: '会計監事', department: '経済学部2年', emoji: '佐' },
-  { id: 'member-4', name: '鈴木 彩音', role: '広報・SNS運用', department: '教養学部2年', emoji: '鈴' },
-];
 
 export default function MembersScreen() {
-  const { settings } = useCircleData();
+  const { settings, members } = useCircleData();
 
   return (
     <div className="space-y-4">

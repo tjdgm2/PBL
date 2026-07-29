@@ -1,14 +1,16 @@
 import React, {useState} from 'react';
 import { useCircleData } from '../context/CircleDataContext';
 import { CheckSquare, PlusCircle, Trash2 } from 'lucide-react';
+import type { CircleTask } from '../models/circle';
 
 interface TasksScreenProps {
   onOpenTaskModal: () => void;
   onOpenMemberTaskModal: () => void;
+  onEditTask: (task: CircleTask) => void;
 }
 
-export default function TasksScreen({ onOpenTaskModal, onOpenMemberTaskModal }: TasksScreenProps) {
-  const { tasks, completeTaskWithUndo, deleteTask, memberTrackingTasks, toggleMemberTaskStatus, } = useCircleData();
+export default function TasksScreen({ onOpenTaskModal, onOpenMemberTaskModal, onEditTask, }: TasksScreenProps) {
+  const { tasks, completeTaskWithUndo, toggleTaskCompletion, deleteTask, memberTrackingTasks, toggleMemberTaskStatus, } = useCircleData();
   const uncompletedTasks = tasks.filter((task) => !task.completed);
   const completedTasks = tasks.filter((task) => task.completed);
   const [taskView, setTaskView] = useState<'management' | 'members'>('management');
@@ -90,12 +92,23 @@ export default function TasksScreen({ onOpenTaskModal, onOpenMemberTaskModal }: 
                           <p className="font-semibold text-[color:var(--color-text-primary)]">{task.title}</p>
                           <p className="mt-1 text-[11px] text-[color:var(--color-text-secondary)]">{task.assignee ? `担当: ${task.assignee}` : '担当未設定'}</p>
                         </div>
-                        <button
-                          onClick={() => completeTaskWithUndo(task.id)}
-                          className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-zinc-200 bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary-strong)] transition duration-200 hover:scale-105 hover:bg-[color:var(--color-primary)] hover:text-white"
-                        >
-                          ✓
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onEditTask(task)}
+                            className="rounded-[14px] border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-600 transition hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary-strong)]"
+                          >
+                            編集
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => completeTaskWithUndo(task.id)}
+                            className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-zinc-200 bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary-strong)] transition duration-200 hover:scale-105 hover:bg-[color:var(--color-primary)] hover:text-white"
+                          >
+                            ✓
+                          </button>
+                        </div>
                       </div>
                       <div className="flex flex-wrap gap-2 text-[11px] text-[color:var(--color-text-secondary)]">
                         {task.dueDate && <span>期限: {task.dueDate.replace(/2026-/, '').replace(/-/g, '/')}</span>}
@@ -126,21 +139,40 @@ export default function TasksScreen({ onOpenTaskModal, onOpenMemberTaskModal }: 
             <span className="rounded-full bg-[color:var(--color-primary-soft)] px-3 py-1 text-sm font-semibold text-[color:var(--color-primary-strong)]">完了</span>
           </div>
           <div className="space-y-3">
-            {completedTasks.length > 0 ? (
-              completedTasks.map((task) => (
-                <div key={task.id} className="flex items-start justify-between gap-3 rounded-[20px] border border-zinc-100 bg-zinc-50 p-4 transition duration-200 hover:bg-zinc-100">
-                  <div>
-                    <p className="font-semibold text-zinc-700 line-through">{task.title}</p>
-                    <p className="mt-1 text-[11px] text-[color:var(--color-text-secondary)]">{task.assignee || '担当未設定'}</p>
-                  </div>
-                  <button onClick={() => deleteTask(task.id)} className="rounded-[14px] p-2 text-zinc-400 transition duration-200 hover:scale-105 hover:bg-red-50 hover:text-red-600">
+            {completedTasks.map((task) => (
+              <div
+                key={task.id}
+                className="flex items-start justify-between gap-3 rounded-[20px] border border-zinc-100 bg-zinc-50 p-4 transition duration-200 hover:bg-zinc-100"
+              >
+                <div className="flex-1">
+                  <p className="font-semibold text-zinc-700 line-through">
+                    {task.title}
+                  </p>
+
+                  <p className="mt-1 text-[11px] text-[color:var(--color-text-secondary)]">
+                    {task.assignee || '担当未設定'}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleTaskCompletion(task.id)}
+                    className="rounded-[14px] border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-600 transition hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary-strong)]"
+                  >
+                    未完了に戻す
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => deleteTask(task.id)}
+                    className="rounded-[14px] p-2 text-zinc-400 transition duration-200 hover:scale-105 hover:bg-red-50 hover:text-red-600"
+                  >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-              ))
-            ) : (
-              <p className="text-sm text-zinc-500">完了済みのタスクはまだありません。</p>
-            )}
+              </div>
+            ))}
           </div>
         </section>
       </div>

@@ -1,13 +1,15 @@
 import React, { useMemo } from 'react';
 import { useCircleData } from '../context/CircleDataContext';
+import type { CircleTask } from '../models/circle';
 import { CalendarDays, CheckSquare2, Clock, PlusCircle, ChevronRight, Sparkles } from 'lucide-react';
 
 interface DashboardScreenProps {
   onOpenEventModal: () => void;
   onOpenTaskModal: () => void;
+  onEditTask: (task: CircleTask) => void;
 }
 
-export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: DashboardScreenProps) {
+export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal, onEditTask, }: DashboardScreenProps) {
   const { settings, events, tasks, completeTaskWithUndo, setSelectedEvent } = useCircleData();
 
   const simulationDate = new Date('2026-06-23');
@@ -108,38 +110,74 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
         <div className="rounded-3xl bg-white border border-zinc-200 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.28em] text-zinc-400 mb-2">未完了タスク</p>
-              <h2 className="text-lg font-semibold text-zinc-900">アクティブ</h2>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-zinc-400 mb-2">進行中</p>
+              <h2 className="text-lg font-semibold text-zinc-900">未完了タスク</h2>
             </div>
             <span className="text-[11px] text-zinc-500">{uncompletedTasks.length} 件</span>
           </div>
           <div className="space-y-3">
             {uncompletedTasks.slice(0, 4).map((task) => (
-              <div 
-                key={task.id} 
-                className="rounded-3xl border border-zinc-100 bg-zinc-50 p-4"
+              
+              <div
+                key={task.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => onEditTask(task)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    onEditTask(task);
+                  }
+                }}
+                className="cursor-pointer rounded-3xl border border-zinc-100 bg-zinc-50 p-4 transition hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-white"
               >
                 <div className="flex items-start gap-3">
-                  <div className={`mt-1 h-full min-h-10 w-1.5 shrink-0 rounded-full ${task.color === 'rose' ? 'bg-rose-500' : task.color === 'blue' ? 'bg-sky-500' : task.color === 'emerald' ? 'bg-emerald-500' : task.color === 'violet' ? 'bg-violet-500' : task.color === 'slate' ? 'bg-slate-500' : 'bg-amber-500'}`} />
+                  <div
+                    className={`mt-1 h-full min-h-10 w-1.5 shrink-0 rounded-full ${
+                      task.color === 'rose'
+                        ? 'bg-rose-500'
+                        : task.color === 'blue'
+                          ? 'bg-sky-500'
+                          : task.color === 'emerald'
+                            ? 'bg-emerald-500'
+                            : task.color === 'violet'
+                              ? 'bg-violet-500'
+                              : task.color === 'slate'
+                                ? 'bg-slate-500'
+                                : 'bg-amber-500'
+                    }`}
+                  />
+
                   <div className="flex-1">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <p className="truncate text-sm font-semibold text-zinc-900">
                         {task.title}
                       </p>
+
                       <span className="rounded-full border border-zinc-200 bg-white px-2 py-1 text-[10px] font-semibold uppercase text-zinc-700">
                         {task.category}
                       </span>
                     </div>
+
                     <p className="text-[11px] text-zinc-500">
-                      {task.assignee ? `担当: ${task.assignee}` : '担当未設定'}
+                      {task.assignee
+                        ? `担当: ${task.assignee}`
+                        : '担当未設定'}
                     </p>
+
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <p className="text-[11px] text-zinc-500">
-                        期限: {task.dueDate?.replace(/2026-/, '').replace(/-/g, '/')}
+                        期限:{' '}
+                        {task.dueDate
+                          ?.replace(/2026-/, '')
+                          .replace(/-/g, '/')}
                       </p>
+
                       <button
                         type="button"
-                        onClick={() => completeTaskWithUndo(task.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          completeTaskWithUndo(task.id);
+                        }}
                         className="shrink-0 rounded-xl bg-[#15321B] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1C4929]"
                       >
                         完了
@@ -148,7 +186,6 @@ export default function DashboardScreen({ onOpenEventModal, onOpenTaskModal }: D
                   </div>
                 </div>
               </div>
-
             ))}
             {uncompletedTasks.length === 0 && <p className="text-sm text-zinc-500">現在、未完了タスクはありません。</p>}
           </div>

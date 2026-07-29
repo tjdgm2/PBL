@@ -15,6 +15,45 @@ import {
   DEFAULT_MEMBER_TRACKING_TASKS,
 } from '../data/defaultData';
 
+export interface CircleMember {
+  id: string;
+  name: string;
+  role: string;
+  department: string;
+  emoji: string;
+}
+
+const DEFAULT_MEMBERS: CircleMember[] = [
+  {
+    id: 'member-1',
+    name: '田中 誠',
+    role: '代表・機材統括',
+    department: '工学部3年',
+    emoji: '田',
+  },
+  {
+    id: 'member-2',
+    name: '山田 花子',
+    role: '副代表・企画運営',
+    department: '文学部3年',
+    emoji: '山',
+  },
+  {
+    id: 'member-3',
+    name: '佐藤 健',
+    role: '会計監事',
+    department: '経済学部2年',
+    emoji: '佐',
+  },
+  {
+    id: 'member-4',
+    name: '鈴木 彩音',
+    role: '広報・SNS運用',
+    department: '教養学部2年',
+    emoji: '鈴',
+  },
+];
+
 interface CircleDataContextValue {
   settings: CircleSettings;
   updateSettings: (next: CircleSettings) => void;
@@ -42,6 +81,8 @@ interface CircleDataContextValue {
   memberTrackingTasks: MemberTrackingTask[];
   toggleMemberTaskStatus: (taskId: string,memberId: string) => void;
   addMemberTrackingTask: ( task: Omit<MemberTrackingTask, 'id'>) => void;
+  members: CircleMember[]; setMembers: React.Dispatch<React.SetStateAction<CircleMember[]>>;
+  updateTask: ( taskId: string, next: Omit<CircleTask, 'id' | 'completed'>) => void;
 
 }
 
@@ -117,6 +158,7 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
   const [hasRegisteredCircle, setHasRegisteredCircle] = useState<boolean>(() => {
   return window.localStorage.getItem('circla_circle_registered') === 'true';
 });
+  const [members, setMembers] = useState<CircleMember[]>(DEFAULT_MEMBERS);
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
   }, [settings]);
@@ -153,6 +195,22 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
 
   const addTask = (task: Omit<CircleTask, 'id' | 'completed'>) => {
     setTasks(prev => [createCircleTask(task), ...prev]);
+  };
+
+  const updateTask = (
+    taskId: string,
+    next: Omit<CircleTask, 'id' | 'completed'>
+  ) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              ...next,
+            }
+          : task
+      )
+    );
   };
 
   const addMemberTrackingTask = (
@@ -225,6 +283,8 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
         updateEvent,
         deleteEvent,
         setEvents,
+        members,
+        setMembers,
         tasks,
         addTask,
         toggleTaskCompletion,
@@ -244,6 +304,7 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
         setMemberTrackingTasks,
         toggleMemberTaskStatus,
         addMemberTrackingTask,
+        updateTask,
       }}
     >
       {children}
