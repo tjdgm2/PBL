@@ -92,3 +92,18 @@ export function formatDateAsLabel(dateString: string, locale = 'ja-JP') {
 export function isUpcomingEvent(dateString: string, referenceDate = new Date('2026-06-23')) {
   return new Date(dateString).getTime() >= referenceDate.getTime();
 }
+
+export interface MemberTaskStatus {
+  memberId: string;
+  memberName: string;
+  completed: boolean;
+}
+
+export interface MemberTrackingTask {
+  id: string;
+  title: string;
+  dueDate?: string;
+  description?: string;
+  category: '支払い' | '出欠' | '提出物' | 'その他';
+  members: MemberTaskStatus[];
+}

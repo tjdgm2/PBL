@@ -20,6 +20,7 @@ function AppContent() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [isMemberTaskModalOpen, setIsMemberTaskModalOpen] = useState(false);
 
   const topLabelMap: Record<CircleTab, string> = {
     home: 'ホーム',
@@ -137,7 +138,11 @@ if (viewMode === 'public') {
               <DashboardScreen onOpenEventModal={() => setIsEventModalOpen(true)} onOpenTaskModal={() => setIsTaskModalOpen(true)} />
             )}
             {activeTab === 'events' && <EventsScreen onOpenEventModal={() => setIsEventModalOpen(true)} />}
-            {activeTab === 'tasks' && <TasksScreen onOpenTaskModal={() => setIsTaskModalOpen(true)} />}
+            {activeTab === 'tasks' && 
+              <TasksScreen 
+                onOpenTaskModal={() => setIsTaskModalOpen(true)}
+                onOpenMemberTaskModal={() => setIsMemberTaskModalOpen(true)}
+            />}
             {activeTab === 'settings' && <SettingsScreen />}
             {activeTab === 'members' && <MembersScreen />}
           </div>
@@ -145,7 +150,8 @@ if (viewMode === 'public') {
       </div>
 
       {isEventModalOpen && <EventModal onClose={() => setIsEventModalOpen(false)} />}
-      {isTaskModalOpen && <TaskModal onClose={() => setIsTaskModalOpen(false)} />}
+      {isTaskModalOpen && <TaskModal initialType="management" onClose={() => setIsTaskModalOpen(false)} />}
+      {isMemberTaskModalOpen && ( <TaskModal initialType="members" onClose={() => setIsMemberTaskModalOpen(false)} /> )}
       {selectedEvent && <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />}
     </div>
   );
@@ -311,133 +317,394 @@ function EventModal({ onClose, event, mode = 'create' }: { onClose: () => void; 
   );
 }
 
-function TaskModal({ onClose }: { onClose: () => void }) {
-  const { addTask } = useCircleData();
-  const [form, setForm] = useState<{
-    title: string;
-    dueDate: string;
-    assignee: string;
-    category: CircleTaskCategory;
-    priority: 'low' | 'medium' | 'high';
-    color: TaskColor;
-  }>({
-    title: '',
-    dueDate: '2026-06-25',
-    assignee: '',
-    category: '広報',
-    priority: 'medium',
-    color: 'amber',
-  });
+type TaskModalType = 'management' | 'members';
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!form.title.trim()) return;
-    addTask(form);
-    onClose();
-    setForm({ title: '', dueDate: '2026-06-25', assignee: '', category: '広報', priority: 'medium', color: 'amber' });
+type MemberTaskCategory =
+  | '支払い'
+  | '出欠'
+  | '提出物'
+  | 'その他';
+
+function TaskModal({
+  onClose,
+  initialType = 'management',
+}: {
+  onClose: () => void;
+  initialType?: TaskModalType;
+}) {
+  const {
+    addTask,
+    addMemberTrackingTask,
+    memberTrackingTasks,
+  } = useCircleData();
+
+  // 現在選択しているタスクの種類
+  const [taskType, setTaskType] =
+    useState<TaskModalType>(initialType);
+
+  // どちらのタスクにも共通する入力内容
+  const [title, setTitle] = useState('');
+  const [dueDate, setDueDate] =
+    useState('2026-06-25');
+
+  // 運営タスク専用
+  const [assignee, setAssignee] = useState('');
+  const [managementCategory, setManagementCategory] =
+    useState<CircleTaskCategory>('広報');
+  const [priority, setPriority] =
+    useState<'low' | 'medium' | 'high'>('medium');
+  const [color, setColor] =
+    useState<TaskColor>('amber');
+
+  // 部員対応タスク専用
+  const [memberCategory, setMemberCategory] =
+    useState<MemberTaskCategory>('支払い');
+  const [description, setDescription] = useState('');
+
+  const resetForm = () => {
+    setTitle('');
+    setDueDate('2026-06-25');
+
+    setAssignee('');
+    setManagementCategory('広報');
+    setPriority('medium');
+    setColor('amber');
+
+    setMemberCategory('支払い');
+    setDescription('');
   };
 
+  const handleSubmit = (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+
+    if (!title.trim()) return;
+
+    if (taskType === 'management') {
+      addTask({
+        title: title.trim(),
+        dueDate,
+        assignee,
+        category: managementCategory,
+        priority,
+        color,
+      });
+    } else {
+      /*
+       * 既存の部員対応タスクから部員一覧を取得し、
+       * 全員を未完了の状態で登録する。
+       */
+      const currentMembers =
+        memberTrackingTasks[0]?.members ?? [];
+
+      addMemberTrackingTask({
+        title: title.trim(),
+        dueDate,
+        description,
+        category: memberCategory,
+        members: currentMembers.map((member) => ({
+          memberId: member.memberId,
+          memberName: member.memberName,
+          completed: false,
+        })),
+      });
+    }
+
+    resetForm();
+    onClose();
+  };
+
+  const colors = [
+    {
+      value: 'amber',
+      label: 'アンバー',
+      className: 'bg-amber-500',
+    },
+    {
+      value: 'rose',
+      label: 'ローズ',
+      className: 'bg-rose-500',
+    },
+    {
+      value: 'blue',
+      label: 'ブルー',
+      className: 'bg-sky-500',
+    },
+    {
+      value: 'emerald',
+      label: 'エメラルド',
+      className: 'bg-emerald-500',
+    },
+    {
+      value: 'violet',
+      label: 'バイオレット',
+      className: 'bg-violet-500',
+    },
+    {
+      value: 'slate',
+      label: 'スレート',
+      className: 'bg-slate-500',
+    },
+  ] as const;
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white border border-zinc-200 shadow-2xl overflow-hidden">
-        <div className="bg-hojicha-900 text-white px-5 py-4 flex items-center justify-between">
-          <p className="text-sm font-semibold">タスクを追加</p>
-          <button onClick={onClose} className="p-1 rounded-md text-white/70 hover:text-white">×</button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl">
+        {/* モーダル上部 */}
+        <div className="flex items-center justify-between bg-hojicha-900 px-5 py-4 text-white">
+          <p className="text-sm font-semibold">
+            {taskType === 'management'
+              ? '運営タスクを追加'
+              : '部員対応タスクを追加'}
+          </p>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md p-1 text-white/70 hover:text-white"
+          >
+            ×
+          </button>
         </div>
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4 p-5"
+        >
+          {/* タスク種類の切り替え */}
+          <div className="flex rounded-2xl border border-zinc-200 bg-zinc-100 p-1">
+            <button
+              type="button"
+              onClick={() =>
+                setTaskType('management')
+              }
+              className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                taskType === 'management'
+                  ? 'bg-white text-[color:var(--color-primary-strong)] shadow-sm'
+                  : 'text-zinc-500'
+              }`}
+            >
+              運営タスク
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTaskType('members')}
+              className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                taskType === 'members'
+                  ? 'bg-white text-[color:var(--color-primary-strong)] shadow-sm'
+                  : 'text-zinc-500'
+              }`}
+            >
+              部員対応
+            </button>
+          </div>
+
+          {/* 共通：タスク名 */}
           <div>
-            <label className="block text-[10px] font-bold text-zinc-500 uppercase mb-1.5">タスク名 *</label>
+            <label className="mb-1.5 block text-[10px] font-bold uppercase text-zinc-500">
+              タスク名 *
+            </label>
+
             <input
               type="text"
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="例: ポスター印刷、教室予約"
+              value={title}
+              onChange={(e) =>
+                setTitle(e.target.value)
+              }
+              placeholder={
+                taskType === 'management'
+                  ? '例：ポスター印刷、教室予約'
+                  : '例：8月分の部費支払い'
+              }
               className="w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm text-zinc-900 outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
               required
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-[10px] font-bold text-zinc-500 uppercase">
-              担当者
-              <input
-                type="text"
-                value={form.assignee}
-                onChange={(e) => setForm({ ...form, assignee: e.target.value })}
-                placeholder="例: 田中、広報係"
-                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
-              />
-            </label>
-            <label className="block text-[10px] font-bold text-zinc-500 uppercase">
-              期限日
-              <input
-                type="date"
-                value={form.dueDate}
-                onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
-              />
-            </label>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-[10px] font-bold text-zinc-500 uppercase">
-              カテゴリ
-              <select
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value as CircleTaskCategory })}
-                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
-              >
-                <option value="広報">広報</option>
-                <option value="会場">会場</option>
-                <option value="会計">会計</option>
-                <option value="機材">機材</option>
-                <option value="企画">企画</option>
-                <option value="その他">その他</option>
-              </select>
-            </label>
-            <label className="block text-[10px] font-bold text-zinc-500 uppercase">
-              優先度
-              <select
-                value={form.priority}
-                onChange={(e) => setForm({ ...form, priority: e.target.value as 'low' | 'medium' | 'high' })}
-                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
-              >
-                <option value="low">低</option>
-                <option value="medium">中</option>
-                <option value="high">高</option>
-              </select>
-            </label>
-          </div>
-          <div>
-            <label className="mb-1 block text-[10px] font-bold text-zinc-500 uppercase">色</label>
-            <div className="flex flex-wrap gap-2">
-              {([
-                { value: 'amber', label: 'アンバー', className: 'bg-amber-500' },
-                { value: 'rose', label: 'ローズ', className: 'bg-rose-500' },
-                { value: 'blue', label: 'ブルー', className: 'bg-sky-500' },
-                { value: 'emerald', label: 'エメラルド', className: 'bg-emerald-500' },
-                { value: 'violet', label: 'バイオレット', className: 'bg-violet-500' },
-                { value: 'slate', label: 'スレート', className: 'bg-slate-500' },
-              ] as const).map((color) => {
-                const isSelected = form.color === color.value;
-                return (
-                  <button
-                    key={color.value}
-                    type="button"
-                    onClick={() => setForm({ ...form, color: color.value })}
-                    className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition ${isSelected ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'}`}
+
+          {/* 共通：期限日 */}
+          <label className="block text-[10px] font-bold uppercase text-zinc-500">
+            期限日
+
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(e) =>
+                setDueDate(e.target.value)
+              }
+              className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
+            />
+          </label>
+
+          {/* 運営タスク専用フォーム */}
+          {taskType === 'management' && (
+            <>
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase text-zinc-500">
+                  担当者
+                </label>
+
+                <input
+                  type="text"
+                  value={assignee}
+                  onChange={(e) =>
+                    setAssignee(e.target.value)
+                  }
+                  placeholder="例：田中、広報係"
+                  className="w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block text-[10px] font-bold uppercase text-zinc-500">
+                  カテゴリ
+
+                  <select
+                    value={managementCategory}
+                    onChange={(e) =>
+                      setManagementCategory(
+                        e.target
+                          .value as CircleTaskCategory
+                      )
+                    }
+                    className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
                   >
-                    <span className={`h-3.5 w-3.5 rounded-full ${color.className}`} />
-                    {color.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                    <option value="広報">広報</option>
+                    <option value="会場">会場</option>
+                    <option value="会計">会計</option>
+                    <option value="機材">機材</option>
+                    <option value="企画">企画</option>
+                    <option value="その他">
+                      その他
+                    </option>
+                  </select>
+                </label>
+
+                <label className="block text-[10px] font-bold uppercase text-zinc-500">
+                  優先度
+
+                  <select
+                    value={priority}
+                    onChange={(e) =>
+                      setPriority(
+                        e.target.value as
+                          | 'low'
+                          | 'medium'
+                          | 'high'
+                      )
+                    }
+                    className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
+                  >
+                    <option value="low">低</option>
+                    <option value="medium">中</option>
+                    <option value="high">高</option>
+                  </select>
+                </label>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[10px] font-bold uppercase text-zinc-500">
+                  色
+                </label>
+
+                <div className="flex flex-wrap gap-2">
+                  {colors.map((colorOption) => {
+                    const isSelected =
+                      color === colorOption.value;
+
+                    return (
+                      <button
+                        key={colorOption.value}
+                        type="button"
+                        onClick={() =>
+                          setColor(
+                            colorOption.value
+                          )
+                        }
+                        className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                          isSelected
+                            ? 'border-zinc-900 bg-zinc-900 text-white'
+                            : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                        }`}
+                      >
+                        <span
+                          className={`h-3.5 w-3.5 rounded-full ${colorOption.className}`}
+                        />
+
+                        {colorOption.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* 部員対応タスク専用フォーム */}
+          {taskType === 'members' && (
+            <>
+              <label className="block text-[10px] font-bold uppercase text-zinc-500">
+                カテゴリ
+
+                <select
+                  value={memberCategory}
+                  onChange={(e) =>
+                    setMemberCategory(
+                      e.target
+                        .value as MemberTaskCategory
+                    )
+                  }
+                  className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
+                >
+                  <option value="支払い">
+                    支払い
+                  </option>
+                  <option value="出欠">出欠</option>
+                  <option value="提出物">
+                    提出物
+                  </option>
+                  <option value="その他">
+                    その他
+                  </option>
+                </select>
+              </label>
+
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase text-zinc-500">
+                  説明・備考
+                </label>
+
+                <textarea
+                  rows={3}
+                  value={description}
+                  onChange={(e) =>
+                    setDescription(e.target.value)
+                  }
+                  placeholder="例：月額2,000円"
+                  className="w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
+                />
+              </div>
+            </>
+          )}
+
+          {/* 共通ボタン */}
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="rounded-3xl border border-zinc-200 px-5 py-3 text-sm text-zinc-600 transition hover:bg-zinc-50">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-3xl border border-zinc-200 px-5 py-3 text-sm text-zinc-600 transition hover:bg-zinc-50"
+            >
               キャンセル
             </button>
-            <button type="submit" className="rounded-3xl bg-hojicha-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-hojicha-800">
-              タスクを追加
+
+            <button
+              type="submit"
+              className="rounded-3xl bg-hojicha-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-hojicha-800"
+            >
+              {taskType === 'management'
+                ? '運営タスクを追加'
+                : '部員対応タスクを追加'}
             </button>
           </div>
         </form>

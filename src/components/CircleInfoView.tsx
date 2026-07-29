@@ -438,5 +438,7 @@ export default function CircleInfoView({ settings, events, onBack, onEditSetting
         </div>
       </div>
     </div>
+    </div>
   );
 }
+

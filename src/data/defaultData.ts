@@ -1,4 +1,4 @@
-import { CircleEvent, CircleTask, CircleSettings } from '../models/circle';
+import { CircleEvent, CircleTask, CircleSettings, MemberTrackingTask, } from '../models/circle';
 
 export const DEFAULT_CIRCLE_SETTINGS: CircleSettings = {
   name: '軽音楽部',
@@ -86,4 +86,37 @@ export const DEFAULT_TASKS: CircleTask[] = [
     priority: 'low',
     color: 'emerald'
   }
+];
+
+export const DEFAULT_MEMBER_TRACKING_TASKS: MemberTrackingTask[] = [
+  {
+    id: 'member-task-1',
+    title: '7月分の部費支払い',
+    dueDate: '2026-07-31',
+    description: '月額2,000円',
+    category: '支払い',
+
+    members: [
+      {
+        memberId: 'member-1',
+        memberName: '田中 誠',
+        completed: true,
+      },
+      {
+        memberId: 'member-2',
+        memberName: '山田 花子',
+        completed: false,
+      },
+      {
+        memberId: 'member-3',
+        memberName: '佐藤 健',
+        completed: true,
+      },
+      {
+        memberId: 'member-4',
+        memberName: '鈴木 彩音',
+        completed: false,
+      },
+    ],
+  },
 ];

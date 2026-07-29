@@ -6,11 +6,13 @@ import {
   CircleTask,
   createCircleEvent,
   createCircleTask,
+  MemberTrackingTask,
 } from '../models/circle';
 import {
   DEFAULT_CIRCLE_SETTINGS,
   DEFAULT_EVENTS,
   DEFAULT_TASKS,
+  DEFAULT_MEMBER_TRACKING_TASKS,
 } from '../data/defaultData';
 
 interface CircleDataContextValue {
@@ -36,6 +38,11 @@ interface CircleDataContextValue {
   selectedEvent: CircleEvent | null;
   setSelectedEvent: React.Dispatch<React.SetStateAction<CircleEvent | null>>;
   resetData: () => void;
+  setMemberTrackingTasks: React.Dispatch<React.SetStateAction<MemberTrackingTask[]>>;
+  memberTrackingTasks: MemberTrackingTask[];
+  toggleMemberTaskStatus: (taskId: string,memberId: string) => void;
+  addMemberTrackingTask: ( task: Omit<MemberTrackingTask, 'id'>) => void;
+
 }
 
 const CircleDataContext = createContext<CircleDataContextValue | null>(null);
@@ -76,9 +83,34 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
     return DEFAULT_CIRCLE_SETTINGS;
 
   });
-  
+  const toggleMemberTaskStatus = (
+    taskId: string,
+    memberId: string
+  ) => {
+    setMemberTrackingTasks((currentTasks) =>
+      currentTasks.map((task) => {
+        if (task.id !== taskId) {
+          return task;
+        }
+
+        return {
+          ...task,
+          members: task.members.map((member) =>
+            member.memberId === memberId
+              ? {
+                  ...member,
+                  completed: !member.completed,
+                }
+              : member
+          ),
+        };
+      })
+    );
+  };
+    
   const [events, setEvents] = useState<CircleEvent[]>(() => loadFromStorage(STORAGE_KEYS.events, DEFAULT_EVENTS));
   const [tasks, setTasks] = useState<CircleTask[]>(() => loadFromStorage(STORAGE_KEYS.tasks, DEFAULT_TASKS));
+  const [memberTrackingTasks, setMemberTrackingTasks] = useState<MemberTrackingTask[]>(DEFAULT_MEMBER_TRACKING_TASKS);
   const [pendingUndoTaskId, setPendingUndoTaskId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<AppViewMode>('list');
   const [selectedEvent, setSelectedEvent] = useState<CircleEvent | null>(null);
@@ -121,6 +153,20 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
 
   const addTask = (task: Omit<CircleTask, 'id' | 'completed'>) => {
     setTasks(prev => [createCircleTask(task), ...prev]);
+  };
+
+  const addMemberTrackingTask = (
+    task: Omit<MemberTrackingTask, 'id'>
+  ) => {
+    const newTask: MemberTrackingTask = {
+      ...task,
+      id: `member-task-${Date.now()}`,
+    };
+
+    setMemberTrackingTasks((prev) => [
+      newTask,
+      ...prev,
+    ]);
   };
 
   const toggleTaskCompletion = (taskId: string) => {
@@ -194,6 +240,10 @@ export function CircleDataProvider({ children }: { children: React.ReactNode }) 
         hasRegisteredCircle,
         completeCircleRegistration,
         resetData,
+        memberTrackingTasks,
+        setMemberTrackingTasks,
+        toggleMemberTaskStatus,
+        addMemberTrackingTask,
       }}
     >
       {children}
@@ -208,3 +258,4 @@ export function useCircleData() {
   }
   return context;
 }
+
