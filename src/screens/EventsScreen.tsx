@@ -63,7 +63,7 @@ const calendarDays = Array.from(
       )}-${String(day).padStart(2, '0')}`;
 
       const dayEvents = events.filter(
-        (event) => event.date === dateString
+        (event) => event.startDate === dateString
       );
 
       const isToday =
@@ -162,7 +162,7 @@ const calendarDays = Array.from(
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {events.length > 0 ? (
           events.map((event) => {
-            const eventDate = new Date(event.date);
+            const eventDate = new Date(event.startDate);
             const isUpcoming = eventDate >= simulationDate;
             return (
               <article key={event.id} className={`rounded-3xl border p-4 shadow-sm transition ${isUpcoming ? 'border-zinc-200 bg-white' : 'border-zinc-200/60 bg-zinc-50 opacity-90'}`}>
@@ -175,7 +175,7 @@ const calendarDays = Array.from(
                 <button onClick={() => setSelectedEvent(event)} className="text-left w-full">
                   <h3 className="text-base font-semibold text-zinc-900 mb-2 truncate">{event.title}</h3>
                   <div className="space-y-2 text-[11px] text-zinc-500">
-                    <p className="flex items-center gap-2"><Clock className="w-4 h-4" /> {event.date.replace(/2026-/, '').replace(/-/g, '/')} • {event.time}</p>
+                    <p className="flex items-center gap-2"><Clock className="w-4 h-4" /> {event.startDate.replace(/2026-/, '').replace(/-/g, '/')} • {event.time}</p>
                     <p className="flex items-center gap-2"><MapPin className="w-4 h-4" /> {event.location || '未定'}</p>
                     {event.description && <p className="rounded-3xl bg-zinc-100 p-3">{event.description}</p>}
                   </div>
