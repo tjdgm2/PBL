@@ -143,7 +143,8 @@ function EventModal({ onClose }: { onClose: () => void }) {
   const { addEvent } = useCircleData();
   const [form, setForm] = useState<{
     title: string;
-    date: string;
+    startDate: string;
+    endDate: string;
     time: string;
     location: string;
     category: CircleEventCategory;
@@ -151,7 +152,8 @@ function EventModal({ onClose }: { onClose: () => void }) {
     attendeesCount: number;
   }>({
     title: '',
-    date: '2026-06-25',
+    startDate: '2026-06-25',
+    endDate: '2026-06-25',
     time: '18:00',
     location: '',
     category: '練習',
@@ -164,7 +166,7 @@ function EventModal({ onClose }: { onClose: () => void }) {
     if (!form.title.trim()) return;
     addEvent(form);
     onClose();
-    setForm({ title: '', date: '2026-06-25', time: '18:00', location: '', category: '練習', description: '', attendeesCount: 0 });
+    setForm({ title: '', startDate: '2026-06-25', endDate: '2026-06-28', time: '18:00', location: '', category: '練習', description: '', attendeesCount: 0 });
   };
 
   return (
@@ -187,23 +189,57 @@ function EventModal({ onClose }: { onClose: () => void }) {
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-[10px] font-bold text-zinc-500 uppercase">
-              日付
+            <label className="block text-[10px] font-bold text-zinc-500">
+              開始日
               <input
                 type="date"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
+                value={form.startDate}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    startDate: e.target.value,
+                    endDate:
+                      form.endDate < e.target.value
+                        ? e.target.value
+                        : form.endDate,
+                  })
+                }
+                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3"
                 required
               />
             </label>
-            <label className="block text-[10px] font-bold text-zinc-500 uppercase">
+
+            <label className="block text-[10px] font-bold text-zinc-500">
+              終了日
+              <input
+                type="date"
+                min={form.startDate}
+                value={form.endDate}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    endDate: e.target.value,
+                  })
+                }
+                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3"
+                required
+              />
+            </label>
+          </div>
+
+          <div className="mt-3">
+            <label className="block text-[10px] font-bold text-zinc-500">
               開始時間
               <input
                 type="time"
                 value={form.time}
-                onChange={(e) => setForm({ ...form, time: e.target.value })}
-                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100"
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    time: e.target.value,
+                  })
+                }
+                className="mt-1 w-full rounded-3xl border border-zinc-200 px-4 py-3"
                 required
               />
             </label>
@@ -392,7 +428,12 @@ function EventDetailModal({ event, onClose }: { event: CircleEvent; onClose: () 
             <p className="text-sm text-zinc-500 mt-1">#{event.id}</p>
           </div>
           <div className="space-y-3 text-sm text-zinc-600">
-            <p>日時: {event.date.replace(/2026-/, '').replace(/-/g, '/')} {event.time}</p>
+            <p>
+              日時:{' '}
+              {event.startDate.replace(/2026-/, '').replace(/-/g, '/')}
+              {event.endDate !== event.startDate &&
+                `〜${event.endDate.replace(/2026-/, '').replace(/-/g, '/')}`}
+            </p>
             <p>場所: {event.location || '未定'}</p>
             <p>参加予定人数: {event.attendeesCount ?? 0} 名</p>
             {event.description && <p className="rounded-3xl bg-zinc-50 p-4 border border-zinc-100">{event.description}</p>}

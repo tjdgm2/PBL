@@ -134,12 +134,12 @@ export default function CircleRegisterScreen() {
               </label>
               <input
                 type="number"
-                min={0}
+                min={1}
                 value={form.memberCount}
                 onChange={(e) =>
                   setForm({
                     ...form,
-                    memberCount: Number(e.target.value) || 0,
+                    memberCount: Number(e.target.value),
                   })
                 }
                 className="w-full rounded-2xl border border-zinc-200 px-4 py-3 text-sm outline-none focus:border-hojicha-500"

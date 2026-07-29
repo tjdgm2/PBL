@@ -16,7 +16,8 @@ export const DEFAULT_EVENTS: CircleEvent[] = [
   {
     id: 'event-1',
     title: '新歓BBQ',
-    date: '2026-06-20',
+    startDate: '2026-06-20',
+    endDate: '2026-06-20',
     time: '12:00',
     location: '葛西臨海公園 バーベキュー広場',
     category: '新歓',
@@ -26,7 +27,8 @@ export const DEFAULT_EVENTS: CircleEvent[] = [
   {
     id: 'event-2',
     title: '定例会議',
-    date: '2026-06-25',
+    startDate: '2026-06-25',
+    endDate: '2026-06-25',
     time: '18:30',
     location: '学生会館 302会議室',
     category: '会議',
@@ -36,7 +38,8 @@ export const DEFAULT_EVENTS: CircleEvent[] = [
   {
     id: 'event-3',
     title: '七夕学内ミニライブ',
-    date: '2026-07-07',
+    startDate: '2026-07-07',
+    endDate: '2026-07-07',
     time: '16:00',
     location: '講堂前特設ステージ',
     category: 'ライブ',

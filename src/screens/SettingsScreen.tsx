@@ -26,7 +26,7 @@ export default function SettingsScreen() {
           <input value={settings.category} onChange={(e) => updateSettings({ ...settings, category: e.target.value })} className="rounded-3xl border border-zinc-200 px-4 py-3 text-sm text-zinc-900 outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100" />
           <label className="text-[10px] font-semibold text-zinc-500">メンバー数</label>
           <input type="number" value={settings.memberCount} onChange={(e) => updateSettings({ ...settings, memberCount: Number(e.target.value) || 0 })} className="rounded-3xl border border-zinc-200 px-4 py-3 text-sm text-zinc-900 outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100" />
-          <label className="text-[10px] font-semibold text-zinc-500">アバター絵文字</label>
+          <label className="text-[10px] font-semibold text-zinc-500">アイコン絵文字</label>
           <input value={settings.avatarEmoji} onChange={(e) => updateSettings({ ...settings, avatarEmoji: e.target.value })} className="rounded-3xl border border-zinc-200 px-4 py-3 text-sm text-center outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100" />
           <label className="text-[10px] font-semibold text-zinc-500">設立年</label>
           <input type="number" value={settings.foundedYear} onChange={(e) => updateSettings({ ...settings, foundedYear: Number(e.target.value) || 2026 })} className="rounded-3xl border border-zinc-200 px-4 py-3 text-sm text-zinc-900 outline-none focus:border-hojicha-500 focus:ring-2 focus:ring-hojicha-100" />

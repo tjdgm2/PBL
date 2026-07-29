@@ -10,7 +10,8 @@ export type AppViewMode = 'list' | 'login' | 'register-circle' | 'app' | 'public
 export interface CircleEvent {
   id: string;
   title: string;
-  date: string; // YYYY-MM-DD
+  startDate: string;
+  endDate: string; // YYYY-MM-DD
   time: string; // HH:MM
   location: string;
   category: CircleEventCategory;

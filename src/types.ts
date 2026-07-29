@@ -1,7 +1,8 @@
 export interface CircleEvent {
   id: string;
   title: string;
-  date: string; // YYYY-MM-DD
+  startDate: string; // YYYY-MM-DD
+  endDate: string;
   time: string; // HH:MM
   location: string;
   category: '新歓' | '練習' | '会議' | 'ライブ' | '合宿' | 'その他';
